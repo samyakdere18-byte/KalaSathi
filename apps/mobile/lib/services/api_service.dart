@@ -745,12 +745,13 @@ class ApiService {
       };
     }
     final candidateBases = [
+      'http://127.0.0.1:8000/api/v1',
+      'http://localhost:8000/api/v1',
+      'http://10.201.75.247:8000/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       apiBaseUrl,
       'https://kalasathi-api.onrender.com/api/v1',
-      'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      'http://localhost:8000/api/v1',
     ];
     final uniqueBases = candidateBases.toSet().toList();
 
@@ -760,7 +761,7 @@ class ApiService {
         req.files.add(
           http.MultipartFile.fromBytes('file', imageBytes, filename: 'craft.jpg'),
         );
-        final streamedRes = await req.send().timeout(const Duration(seconds: 2));
+        final streamedRes = await req.send().timeout(const Duration(seconds: 15));
         final res = await http.Response.fromStream(streamedRes);
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -790,12 +791,13 @@ class ApiService {
       return cutoutBase64;
     }
     final candidateBases = [
+      'http://127.0.0.1:8000/api/v1',
+      'http://localhost:8000/api/v1',
+      'http://10.201.75.247:8000/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       apiBaseUrl,
       'https://kalasathi-api.onrender.com/api/v1',
-      'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      'http://localhost:8000/api/v1',
     ];
     final uniqueBases = candidateBases.toSet().toList();
 
@@ -810,7 +812,7 @@ class ApiService {
             'bg_color_hex': bgColorHex,
             'has_shadow': hasShadow,
           }),
-        ).timeout(const Duration(seconds: 2));
+        ).timeout(const Duration(seconds: 15));
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -842,12 +844,13 @@ class ApiService {
       };
     }
     final candidateBases = [
+      'http://127.0.0.1:8000/api/v1',
+      'http://localhost:8000/api/v1',
+      'http://10.201.75.247:8000/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       apiBaseUrl,
       'https://kalasathi-api.onrender.com/api/v1',
-      'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      'http://localhost:8000/api/v1',
     ];
     final uniqueBases = candidateBases.toSet().toList();
 
@@ -900,12 +903,13 @@ class ApiService {
       };
     }
     final candidateBases = [
+      'http://127.0.0.1:8000/api/v1',
+      'http://localhost:8000/api/v1',
+      'http://10.201.75.247:8000/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       apiBaseUrl,
       'https://kalasathi-api.onrender.com/api/v1',
-      'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      'http://localhost:8000/api/v1',
     ];
     final uniqueBases = candidateBases.toSet().toList();
 
@@ -973,12 +977,13 @@ class ApiService {
       List<int> imageBytes,
       {int count = 10}) async {
     final candidateBases = [
+      'http://127.0.0.1:8000/api/v1',
+      'http://localhost:8000/api/v1',
+      'http://10.201.75.247:8000/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       apiBaseUrl,
       'https://kalasathi-api.onrender.com/api/v1',
-      'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      'http://localhost:8000/api/v1',
     ];
 
     final uniqueBases = candidateBases.toSet().toList();

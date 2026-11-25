@@ -20,6 +20,21 @@ class AddProductWizardScreen extends StatefulWidget {
 }
 
 class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
+  static const List<Map<String, String>> _regionalVoiceLanguages = [
+    {'code': 'hi', 'name': 'Hindi (हिन्दी)'},
+    {'code': 'mr', 'name': 'Marathi (मराठी)'},
+    {'code': 'en', 'name': 'English'},
+    {'code': 'bn', 'name': 'Bengali (বাংলা)'},
+    {'code': 'ta', 'name': 'Tamil (தமிழ்)'},
+    {'code': 'te', 'name': 'Telugu (తెలుగు)'},
+    {'code': 'kn', 'name': 'Kannada (ಕನ್ನಡ)'},
+    {'code': 'ml', 'name': 'Malayalam (മലയാളം)'},
+    {'code': 'gu', 'name': 'Gujarati (ગુજરાતી)'},
+    {'code': 'pa', 'name': 'Punjabi (ਪੰਜਾਬੀ)'},
+    {'code': 'or', 'name': 'Odia (ଓଡ଼ିଆ)'},
+    {'code': 'as', 'name': 'Assamese (অসমীয়া)'},
+  ];
+
   late int _localStep;
   late final TextEditingController _customPriceCtrl;
   late final TextEditingController _englishDescriptionCtrl;
@@ -378,45 +393,7 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-
-        // Photography Guidance Card
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppTheme.turmericLight,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppTheme.turmeric.withOpacity(0.4)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.lightbulb_outline_rounded,
-                      color: AppTheme.turmericDark, size: 20),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.translate('cameraGuidanceTitle'),
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: AppTheme.textCharcoal),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 6),
-              Text(
-                l10n.translate('cameraGuidanceTips'),
-                style: TextStyle(
-                    fontSize: 12, height: 1.4, color: AppTheme.textMuted),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
 
         // Native Capture and Gallery Buttons
         Row(
@@ -1638,115 +1615,55 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Screen Header: Describe Your Product
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            color: AppTheme.terracottaLight.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.terracotta.withOpacity(0.3)),
-          ),
-          child: Column(
-            children: [
-              Text(
-                _localizedCopy(
-                  auth,
-                  english: 'Describe Your Product',
-                  hindi: 'अपने उत्पाद का विवरण दें',
-                  marathi: 'तुमच्या उत्पादनाचे वर्णन करा',
-                ),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.terracotta,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.language_rounded, size: 16, color: AppTheme.indigo),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      _localizedCopy(
-                        auth,
-                        english: 'Speak in your own language (Marathi, Hindi, Tamil, Telugu, etc.)',
-                        hindi: 'अपनी भाषा में बोलें (मराठी, हिंदी, तमिल, तेलुगु, आदि)',
-                        marathi: 'तुमच्या स्वतःच्या भाषेत बोला (मराठी, हिंदी, तामिळ, तेलुगु, इ.)',
-                      ),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.indigo,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         Text(
           _localizedCopy(
             auth,
-            english:
-                "Example: 'A Warli art canvas painted with rice flour. It took 6 hours and ₹150 in materials.'",
-            hindi:
-                "उदा. 'यह शुद्ध नदी की मिट्टी से बना घड़ा है। चार घंटे लगे और अस्सी रुपये खर्च हुए।'",
-            marathi:
-                "उदा. 'हा वारली कलेचा कॅनव्हास आहे. तांदळाच्या पिठाने रंगवला आहे. ६ तास लागले आणि १५० रुपये खर्च झाले.'",
+            english: 'Describe Your Product',
+            hindi: 'अपने उत्पाद का विवरण दें',
+            marathi: 'तुमच्या उत्पादनाचे वर्णन करा',
           ),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
-        ),
-        const SizedBox(height: 16),
-        // Big Accessible Mic Button (min 56dp, 110dp circle)
-        if (wizard.speechLocales.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.borderWarm),
-            ),
-            child: DropdownButton<String>(
-              underline: const SizedBox.shrink(),
-              isExpanded: false,
-              value: wizard.speechLocales.any((locale) =>
-                      locale.localeId.toLowerCase().split(RegExp('[-_]')).first ==
-                      wizard.voiceLanguage)
-                  ? wizard.voiceLanguage
-                  : wizard.speechLocales.first.localeId
-                      .toLowerCase()
-                      .split(RegExp('[-_]'))
-                      .first,
-              items: wizard.speechLocales
-                  .map((locale) => DropdownMenuItem<String>(
-                        value: locale.localeId
-                            .toLowerCase()
-                            .split(RegExp('[-_]'))
-                            .first,
-                        child: Text(
-                          '${locale.name} (${locale.localeId})',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textCharcoal,
-                          ),
-                        ),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                if (value != null) wizard.setVoiceLanguage(value);
-              },
-            ),
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.terracotta,
           ),
-          const SizedBox(height: 14),
-        ],
+        ),
+        const SizedBox(height: 14),
+
+        // Permanent 12 Regional Language Selector
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppTheme.borderWarm),
+          ),
+          child: DropdownButton<String>(
+            underline: const SizedBox.shrink(),
+            isExpanded: false,
+            value: _regionalVoiceLanguages.any((lang) => lang['code'] == wizard.voiceLanguage)
+                ? wizard.voiceLanguage
+                : 'hi',
+            items: _regionalVoiceLanguages
+                .map((lang) => DropdownMenuItem<String>(
+                      value: lang['code']!,
+                      child: Text(
+                        lang['name']!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textCharcoal,
+                        ),
+                      ),
+                    ))
+                .toList(),
+            onChanged: (value) {
+              if (value != null) wizard.setVoiceLanguage(value);
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
         GestureDetector(
           onTap: () async {
             if (wizard.isRecording) {

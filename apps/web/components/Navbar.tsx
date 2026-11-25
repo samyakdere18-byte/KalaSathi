@@ -72,10 +72,10 @@ export default function Navbar() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     setShowUserMenu(false);
     setMobileMenuOpen(false);
+    await logout();
     router.push("/login");
   };
 

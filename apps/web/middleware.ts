@@ -57,11 +57,6 @@ export function middleware(request: NextRequest) {
   const token = getToken(request);
   const isLoggedIn = !!token;
 
-  // If already logged in and on auth-only page → redirect to home
-  if (isLoggedIn && isAuthOnly(pathname)) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
   // If trying to access a protected route without login → redirect to login
   if (!isLoggedIn && isProtected(pathname)) {
     const loginUrl = new URL("/login", request.url);

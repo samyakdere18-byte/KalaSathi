@@ -41,11 +41,8 @@ void main() {
     // Verify "Describe Your Product" header
     expect(find.text('Describe Your Product'), findsOneWidget);
 
-    // Verify "Speak in your own language" subtext
-    expect(
-      find.text('Speak in your own language (Marathi, Hindi, Tamil, Telugu, etc.)'),
-      findsOneWidget,
-    );
+    // Verify regional language selector dropdown is present
+    expect(find.byType(DropdownButton<String>), findsOneWidget);
 
     // Verify Microphone button is present
     expect(find.byIcon(Icons.mic_rounded), findsOneWidget);

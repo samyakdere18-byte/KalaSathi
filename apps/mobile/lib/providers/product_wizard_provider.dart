@@ -1077,14 +1077,12 @@ class ProductWizardProvider extends ChangeNotifier {
     if (_isStartingSpeech || _isRecording || _isProcessingAI) return;
     if (!_speechInitialized) await loadSpeechLocales();
     if (!_speechAvailable) return;
-    final locale = _speechLocales.where((item) =>
-        item.localeId.toLowerCase().split(RegExp('[-_]')).first ==
-        _voiceLanguage);
-    if (locale.isEmpty) {
-      _speechError = 'That language is not available for speech recognition.';
-      notifyListeners();
-      return;
-    }
+    final langPrefix = _voiceLanguage.toLowerCase().split(RegExp('[-_]')).first;
+    final matching = _speechLocales.where((item) =>
+        item.localeId.toLowerCase().split(RegExp('[-_]')).first == langPrefix);
+    final targetLocaleId = matching.isNotEmpty
+        ? matching.first.localeId
+        : (langPrefix == 'en' ? 'en_IN' : '${langPrefix}_IN');
     _speechError = null;
     _voiceTranscript = '';
     _isStartingSpeech = true;
@@ -1092,7 +1090,7 @@ class ProductWizardProvider extends ChangeNotifier {
     try {
       await _speech.listen(
         listenOptions: stt.SpeechListenOptions(
-          localeId: locale.first.localeId,
+          localeId: targetLocaleId,
           partialResults: true,
           listenMode: stt.ListenMode.dictation,
           cancelOnError: false,
@@ -1307,17 +1305,36 @@ class ProductWizardProvider extends ChangeNotifier {
 
     _titleEn = catalog['title_en'] ?? 'Handmade Craft';
     _titleHi = catalog['title_hi'] ?? 'हस्तशिल्प';
-    _shortDescriptionEn = catalog['short_description_en'] ?? '';
-    _shortDescriptionHi = catalog['short_description_hi'] ?? '';
-    _descriptionEn = translatedDescription;
-    _descriptionHi = catalog['description_hi'] ?? '';
+    _categorySlug = catalog['category_slug'] ?? 'pottery';
     _material = catalog['material'] ?? '';
     _technique = catalog['technique'] ?? '';
-    _categorySlug = catalog['category_slug'] ?? 'pottery';
     _careInstructions = catalog['care_instructions'] ?? 'Handle with care';
     _seoKeywords =
         (catalog['seo_keywords'] as List?)?.map((e) => e.toString()).toList() ??
             [];
+
+    final cleanTitle = _titleEn.isNotEmpty ? _titleEn : 'Handcrafted Artisan Product';
+    final cleanCategory = _categorySlug.isNotEmpty ? _categorySlug : 'Craft';
+    final cleanMaterial = _material.isNotEmpty ? _material : 'Traditional craft materials';
+    final cleanTechnique = _technique.isNotEmpty ? _technique : 'Handmade artisan technique';
+    final cleanCare = _careInstructions.isNotEmpty ? _careInstructions : 'Handle with care. Wipe gently with a soft dry cloth.';
+
+    _shortDescriptionEn = 'Authentic handcrafted $cleanTitle created with traditional artisan skill.';
+    _shortDescriptionHi = 'पारंपरिक कारीगरी से बना प्रामाणिक $cleanTitle।';
+    _descriptionEn = '''Discover authentic artisanal craftsmanship with this $cleanTitle. Each piece is thoughtfully created by skilled Indian artisans using time-honored traditional craft heritage.
+
+• Product Specifications:
+- Category: ${cleanCategory[0].toUpperCase()}${cleanCategory.substring(1)}
+- Materials: $cleanMaterial
+- Craft Technique: $cleanTechnique
+- Dimensions: ${_dimensions.isNotEmpty ? _dimensions : 'Handcrafted standard size'}
+
+• Care Instructions:
+$cleanCare Protect from excess moisture and extreme temperatures.
+
+• Artisan & Fair Trade Guarantee:
+100% authentic handcrafted product. Every direct purchase empowers rural artisan livelihoods and preserves indigenous Indian craft traditions with fair pricing.''';
+    _descriptionHi = catalog['description_hi'] ?? '';
 
     if (catalog['translations'] != null) {
       _translations = (catalog['translations'] as List)
@@ -1329,7 +1346,7 @@ class ProductWizardProvider extends ChangeNotifier {
     final englishRow = <String, dynamic>{
       'language': 'en',
       'title': _titleEn,
-      'description': translatedDescription,
+      'description': _descriptionEn,
     };
     if (englishTranslation >= 0) {
       _translations[englishTranslation] = {

@@ -3,10 +3,23 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { API_BASE_URL } from "./api";
 
+async function persistSessionCookie(token: string) {
+  try {
+    await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, remember: true }),
+    });
+  } catch (_) {}
+}
+
 async function clearSessionCookie() {
   try {
     await fetch("/api/auth/session", { method: "DELETE" });
   } catch (_) {}
+  if (typeof document !== "undefined") {
+    document.cookie = "ks_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  }
 }
 
 export type UserRole = "buyer" | "artisan" | "admin";
@@ -35,7 +48,7 @@ interface AuthContextType {
   verifyOtp: (phone: string, code: string, name?: string, role?: UserRole) => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateUserName: (name: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -96,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
       setUser(authUser);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      await persistSessionCookie(data.access_token);
     },
     []
   );
@@ -124,6 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Token expired — log out
         setUser(null);
         localStorage.removeItem(STORAGE_KEY);
+        await clearSessionCookie();
       }
     } catch (_) {}
   }, [user]);
@@ -164,6 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setUser(authUser);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+    await persistSessionCookie(data.access_token);
   }, []);
 
   const registerWithPassword = useCallback(
@@ -193,14 +209,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setUser(authUser);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      await persistSessionCookie(data.access_token);
     },
     []
   );
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     setUser(null);
     localStorage.removeItem(STORAGE_KEY);
-    clearSessionCookie(); // Clear HttpOnly cookie (Remember Me)
+    await clearSessionCookie();
   }, []);
 
   return (

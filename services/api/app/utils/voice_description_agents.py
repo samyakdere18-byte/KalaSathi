@@ -124,14 +124,12 @@ def clean_speech_to_title(english_phrase: str, stated_handmade: bool = False) ->
     """Dynamically converts spoken English transcript into a natural, professional product title."""
     text = english_phrase.strip().rstrip(".!?,")
     lead_ins = [
-        r"^i\s+(?:have\s+)?(?:made|created|crafted|produced|designed|built|prepared)\s+(?:a|an|one|this|some)?\s*",
-        r"^this\s+is\s+(?:a|an|my|our)?\s*",
-        r"^here\s+is\s+(?:a|an|my|our)?\s*",
-        r"^my\s+",
-        r"^our\s+",
-        r"^it\s+is\s+(?:a|an)?\s*",
-        r"^i\s+am\s+selling\s+(?:a|an)?\s*",
-        r"^we\s+have\s+(?:a|an)?\s*",
+        r"^(?:i\s+)?(?:have\s+)?(?:made|created|crafted|produced|designed|built|prepared)\s+(?:a|an|one|this|some)?\s*",
+        r"^(?:this\s+is|it\s+is|here\s+is)\s+(?:a|an|my|our|one)?\s*",
+        r"^(?:this|these)\s+",
+        r"^(?:my|our)\s+",
+        r"^(?:i\s+am\s+selling|selling)\s+(?:a|an)?\s*",
+        r"^(?:we\s+have|i\s+have)\s+(?:a|an)?\s*",
         r"^a\s+",
         r"^an\s+",
     ]
@@ -634,12 +632,36 @@ class DescriptionAgent:
 
         # Derive dynamic title strictly from what the artisan stated (strictly never hardcoded)
         title = clean_speech_to_title(direct_english, stated_handmade)
-        short_desc = direct_english
         title_hi = _translate_to_hindi(title)
 
-        # Build professional detailed description directly matching the speech
-        paragraphs = []
-        paragraphs.append(direct_english)
+        # Transform colloquial speech into a refined e-commerce opening narrative
+        clean_narrative = direct_english.rstrip(".!?")
+        lead_ins = [
+            r"^(?:i\s+)?(?:have\s+)?(?:made|created|crafted|produced|designed|built|prepared)\s+(?:a|an|one|this|some)?\s*",
+            r"^(?:this\s+is|it\s+is|here\s+is)\s+(?:a|an|my|our|one)?\s*",
+            r"^(?:this|these)\s+",
+            r"^(?:my|our)\s+",
+            r"^(?:i\s+am\s+selling|selling)\s+(?:a|an)?\s*",
+            r"^(?:we\s+have|i\s+have)\s+(?:a|an)?\s*",
+            r"^a\s+",
+            r"^an\s+",
+        ]
+        for pattern in lead_ins:
+            clean_narrative = re.sub(pattern, "", clean_narrative, flags=re.IGNORECASE).strip()
+
+        if clean_narrative:
+            clean_narrative = clean_narrative[0].upper() + clean_narrative[1:]
+            if stated_handmade:
+                narrative_intro = f"Experience authentic craftsmanship with this beautifully handcrafted {clean_narrative}. Each piece is created with dedicated skill and traditional techniques, reflecting timeless Indian artistry."
+            else:
+                narrative_intro = f"Elevate your lifestyle with this premium {clean_narrative}, thoughtfully designed for everyday elegance, durability, and authenticity."
+        else:
+            narrative_intro = f"Discover authentic artisanal craftsmanship with this {title}, carefully created with high quality materials and traditional expertise."
+
+        short_desc = f"Handcrafted {title} made with traditional artisan skill." if stated_handmade else f"Premium {title} crafted with authentic design and quality materials."
+
+        # Build professional detailed description derived from product metadata
+        paragraphs = [narrative_intro]
 
         # Web Research summary & professional terminology (if available)
         if web_research and isinstance(web_research, dict):
@@ -647,10 +669,12 @@ class DescriptionAgent:
             if summary and len(summary) > 30 and not any(k in summary.lower() for k in ["cookie", "javascript", "login", "404", "privacy", "http", "sale", "price", "cart", "dollar", "$"]):
                 first_sent = summary.split(".")[0].strip()
                 if first_sent and len(first_sent) > 20:
-                    paragraphs.append(f"Product Context & Heritage: {first_sent}.")
+                    paragraphs.append(f"Craft Heritage & Background: {first_sent}.")
 
         # Materials & Technique ONLY if explicitly mentioned by artisan
         spec_parts = []
+        if cat_name:
+            spec_parts.append(f"Category: {cat_name}")
         if materials:
             spec_parts.append(f"Materials: {', '.join(materials)}")
         if techniques:
@@ -661,7 +685,10 @@ class DescriptionAgent:
             spec_parts.append(f"Artisan Labor: Approximately {facts['labor_hours']:.1f} hours of handwork")
 
         if spec_parts:
-            paragraphs.append("Product Details:\n- " + "\n- ".join(spec_parts))
+            paragraphs.append("Product Specifications:\n- " + "\n- ".join(spec_parts))
+
+        # Care Instructions
+        paragraphs.append("Care Instructions: Handle with care. Wipe gently with a soft dry cloth. Protect from extreme moisture, direct prolonged sunlight, or harsh chemicals to preserve its natural finish.")
 
         # Verified relevant features researched from the web for this category
         if web_research and isinstance(web_research, dict):
@@ -671,9 +698,9 @@ class DescriptionAgent:
 
         # Artisan / Authenticity guarantee
         if stated_handmade:
-            paragraphs.append("Artisan Guarantee: 100% authentic handcrafted creation direct from master artisans. Every purchase directly sustains traditional craft communities.")
+            paragraphs.append("Artisan & Fair Trade Guarantee: 100% authentic handcrafted creation direct from master artisans. Every purchase directly sustains traditional craft livelihoods and cultural heritage.")
         else:
-            paragraphs.append("Quality Guarantee: Genuine product described directly by the seller. Listed with direct transparency and fair direct pricing.")
+            paragraphs.append("Fair Trade Guarantee: Genuine product listed directly with transparent, fair pricing and ethical sourcing.")
 
         detailed_desc = "\n\n".join(paragraphs)
 

@@ -603,75 +603,45 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              l10n.translate('featuredProducts'),
-              style: const TextStyle(
-                fontFamily: 'serif',
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.maroonPrimary,
+            Expanded(
+              child: Text(
+                l10n.translate('featuredProducts'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'serif',
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.maroonPrimary,
+                ),
               ),
             ),
-            Row(
-              children: [
-                // "+ Add Product" quick action button
-                InkWell(
-                  onTap: () => _onAddProductTap(context),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppTheme.maroonPrimary,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.maroonPrimary.withOpacity(0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.add_rounded, size: 16, color: Colors.white),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.translate('addProduct'),
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const MyProductsScreen()),
-                    ).then((_) => _loadDashboardData());
-                  },
-                  child: Row(
-                    children: [
-                      Text(
-                        l10n.translate('viewAll'),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.maroonPrimary,
-                        ),
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyProductsScreen()),
+                ).then((_) => _loadDashboardData());
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.translate('viewAll'),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.maroonPrimary,
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.maroonPrimary),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.maroonPrimary),
+                  ],
                 ),
-              ],
+              ),
             ),
           ],
         ),
@@ -692,7 +662,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const Icon(Icons.inventory_2_outlined, size: 40, color: Color(0xFF9E8F88)),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.translate('noProductsDesc'),
+                  l10n.translate('noProductsYet'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 13, color: Color(0xFF7A6864)),
                 ),

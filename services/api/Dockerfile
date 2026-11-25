@@ -19,4 +19,4 @@ COPY . .
 EXPOSE 8000
 
 # Start: run DB migrations then launch the API
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "alembic upgrade head || echo 'Alembic migration warning, continuing startup...'; exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

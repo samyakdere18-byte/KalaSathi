@@ -115,20 +115,31 @@ def upgrade() -> None:
 
     # 2. Ensure master demo artisan user exists
     demo_email = "master-artisan@kalasathi.org"
+    demo_phone = "+919876543210"
     user_id = bind.execute(
-        sa.select(users.c.id).where(users.c.email == demo_email)
+        sa.select(users.c.id).where(
+            (users.c.email == demo_email) | (users.c.phone == demo_phone)
+        )
     ).scalar_one_or_none()
 
     if user_id is None:
-        user_res = bind.execute(
-            users.insert().values(
-                email=demo_email,
-                phone="+919876543210",
-                full_name="Master Artisan Guild",
-                preferred_language="en",
-                is_active=True,
-            )
-        )
+        user_cols = set(users.c.keys())
+        user_data = {
+            "email": demo_email,
+            "phone": demo_phone,
+            "name": "Master Artisan Guild",
+            "role": "artisan",
+            "language": "en",
+            "is_active": True,
+            "is_verified": True,
+        }
+        # If legacy schema had full_name or preferred_language
+        if "full_name" in user_cols:
+            user_data["full_name"] = "Master Artisan Guild"
+        if "preferred_language" in user_cols:
+            user_data["preferred_language"] = "en"
+        filtered_user_data = {k: v for k, v in user_data.items() if k in user_cols}
+        user_res = bind.execute(users.insert().values(**filtered_user_data))
         user_id = user_res.inserted_primary_key[0]
 
     artisan_id = bind.execute(
@@ -136,61 +147,64 @@ def upgrade() -> None:
     ).scalar_one_or_none()
 
     if artisan_id is None:
-        art_res = bind.execute(
-            artisans.insert().values(
-                user_id=user_id,
-                craft_type="Heritage Crafts & Decor",
-                village="Shilpgram",
-                district="Udaipur",
-                state="Rajasthan",
-                bio="National heritage award-winning cooperative of master artisans practicing India's ancient handicrafts.",
-                is_approved=True,
-                years_experience=25,
-            )
-        )
+        art_cols = set(artisans.c.keys())
+        art_data = {
+            "user_id": user_id,
+            "craft_type": "Heritage Crafts & Decor",
+            "village": "Shilpgram",
+            "district": "Udaipur",
+            "state": "Rajasthan",
+            "bio": "National heritage award-winning cooperative of master artisans practicing India's ancient handicrafts.",
+            "is_approved": True,
+            "years_experience": 25,
+        }
+        filtered_art_data = {k: v for k, v in art_data.items() if k in art_cols}
+        art_res = bind.execute(artisans.insert().values(**filtered_art_data))
         artisan_id = art_res.inserted_primary_key[0]
 
     now = datetime.now(timezone.utc)
 
     # 3. Insert the 5 distinct products with genuine Unsplash images, prices & descriptions
+    prod_cols = set(products.c.keys())
+    img_cols = set(product_images.c.keys())
     for item in SAMPLE_CRAFTS:
         cat_id = bind.execute(
             sa.select(categories.c.id).where(categories.c.slug == item["category_slug"])
         ).scalar_one_or_none()
 
-        prod_res = bind.execute(
-            products.insert().values(
-                artisan_id=artisan_id,
-                category_id=cat_id,
-                title_en=item["title_en"],
-                description_en=item["description_en"],
-                title_hi=item["title_hi"],
-                description_hi=item["description_hi"],
-                material=item["material"],
-                technique=item["technique"],
-                price=item["price"],
-                stock=15,
-                status="published",
-                processing_status="completed",
-                ai_generated=False,
-                published_at=now,
-                idempotency_key=item["key"],
-                seo_keywords=item["keywords"],
-                created_at=now,
-                updated_at=now,
-            )
-        )
+        prod_data = {
+            "artisan_id": artisan_id,
+            "category_id": cat_id,
+            "title_en": item["title_en"],
+            "description_en": item["description_en"],
+            "title_hi": item["title_hi"],
+            "description_hi": item["description_hi"],
+            "material": item["material"],
+            "technique": item["technique"],
+            "price": item["price"],
+            "stock": 15,
+            "status": "published",
+            "processing_status": "completed",
+            "ai_generated": False,
+            "published_at": now,
+            "idempotency_key": item["key"],
+            "seo_keywords": item["keywords"],
+            "created_at": now,
+            "updated_at": now,
+        }
+        filtered_prod = {k: v for k, v in prod_data.items() if k in prod_cols}
+        prod_res = bind.execute(products.insert().values(**filtered_prod))
         p_id = prod_res.inserted_primary_key[0]
 
-        bind.execute(
-            product_images.insert().values(
-                product_id=p_id,
-                url=item["image_url"],
-                is_primary=True,
-                order_index=0,
-                created_at=now,
-            )
-        )
+        img_data = {
+            "product_id": p_id,
+            "url": item["image_url"],
+            "is_primary": True,
+            "order_index": 0,
+            "created_at": now,
+        }
+        filtered_img = {k: v for k, v in img_data.items() if k in img_cols}
+        bind.execute(product_images.insert().values(**filtered_img))
 
 
 def downgrade() -> None:

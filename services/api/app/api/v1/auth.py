@@ -2,7 +2,7 @@ import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -275,10 +275,21 @@ async def login_with_password(
 ):
     """Sign in using Name/Email/Phone + Password."""
     ident = payload.identifier.strip()
+    ident_clean = ident.replace(" ", "").replace("-", "")
 
-    # Find user by phone, email, or name
+    possible_phones = [ident, ident_clean]
+    if not ident_clean.startswith("+"):
+        possible_phones.append(f"+91{ident_clean}")
+        if ident_clean.startswith("91") and len(ident_clean) == 12:
+            possible_phones.append(f"+{ident_clean}")
+    elif ident_clean.startswith("+91"):
+        possible_phones.append(ident_clean[3:])
+
+    # Find user by phone, email, or name (case-insensitive for email and name)
     stmt = select(User).where(
-        (User.phone == ident) | (User.email == ident.lower()) | (User.name == ident)
+        User.phone.in_(possible_phones)
+        | (func.lower(User.email) == ident.lower())
+        | (func.lower(User.name) == ident.lower())
     )
     res = await db.execute(stmt)
     user = res.scalar_one_or_none()
