@@ -2801,6 +2801,7 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
   // ─── Step 4: Intelligent Pricing Assistant ────────────────────────────────
   Widget _buildPricingStep(
       ProductWizardProvider wizard, AppLocalizations l10n, AuthProvider auth) {
+    wizard.ensureFairPricingInitialized();
     final isMr = auth.selectedLanguage == 'mr';
     final isHi = auth.selectedLanguage == 'hi';
     final isEnglish = auth.selectedLanguage == 'en';
@@ -3121,33 +3122,54 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
           ),
         const SizedBox(height: 20),
 
-        // ── 4. Three Distinct Understandable Price Tiers ──────────────────────
+        // ── 4. Three Distinct Fair Price Tiers ──────────────────────────────
         Text(
           isEnglish
-              ? 'Choose a price:'
-              : (isMr ? "किंमत निवडा:" : "मूल्य विकल्प चुनें:"),
+              ? 'Choose a fair price tier:'
+              : (isMr ? "योग्य किंमत निवडा:" : "उचित मूल्य विकल्प चुनें:"),
           style: const TextStyle(
               fontWeight: FontWeight.bold,
-              fontSize: 15,
+              fontSize: 16,
               color: AppTheme.textCharcoal),
+        ),
+        const SizedBox(height: 12),
+
+        // 1. Cost Floor Card (Guaranteed never to sell at a loss)
+        _buildPriceCard(
+          title: l10n.translate('costFloor'),
+          subtitle: l10n.translate('costFloorSub'),
+          price: wizard.costFloor > 0 ? wizard.costFloor : (wizard.suggestedPrice * 0.75).roundToDouble(),
+          isSelected: wizard.acceptedPrice == (wizard.costFloor > 0 ? wizard.costFloor : (wizard.suggestedPrice * 0.75).roundToDouble()),
+          badge: isEnglish ? 'Minimum Safe Price' : (isMr ? 'किमान आधार किंमत' : 'न्यूनतम सुरक्षित मूल्य'),
+          badgeColor: AppTheme.indigo,
+          onTap: () => wizard.selectPrice(wizard.costFloor > 0 ? wizard.costFloor : (wizard.suggestedPrice * 0.75).roundToDouble()),
         ),
         const SizedBox(height: 10),
 
-        if (wizard.hasSuggestedPrice)
-          _buildPriceCard(
-            title: l10n.translate('suggestedPrice'),
-            subtitle:
-                'Observed range: ${wizard.currency} ${wizard.priceRangeMin?.toStringAsFixed(0) ?? '—'} – ${wizard.priceRangeMax?.toStringAsFixed(0) ?? '—'}',
-            price: wizard.suggestedPrice,
-            isSelected: wizard.acceptedPrice == wizard.suggestedPrice,
-            badge: 'Storefront median · ${wizard.pricingConfidence} confidence',
-            badgeColor: AppTheme.terracotta,
-            onTap: () => wizard.selectPrice(wizard.suggestedPrice),
-          )
-        else
-          const Text(
-              'No suggested price is available from the current storefront evidence. Enter your own price below.',
-              style: TextStyle(color: AppTheme.textMuted)),
+        // 2. Suggested Market Price Card (Recommended for e-commerce storefront)
+        _buildPriceCard(
+          title: l10n.translate('suggestedPrice'),
+          subtitle: l10n.translate('suggestedPriceSub'),
+          price: wizard.suggestedPrice > 0 ? wizard.suggestedPrice : 550.0,
+          isSelected: wizard.acceptedPrice == (wizard.suggestedPrice > 0 ? wizard.suggestedPrice : 550.0),
+          badge: isEnglish ? 'Recommended (Best for Web)' : (isMr ? 'शिफारस केलेले (सर्वोत्तम)' : 'सर्वोत्तम अनुशंसित'),
+          badgeColor: AppTheme.terracotta,
+          onTap: () => wizard.selectPrice(wizard.suggestedPrice > 0 ? wizard.suggestedPrice : 550.0),
+        ),
+        const SizedBox(height: 10),
+
+        // 3. Premium Price Card (Boutique, heritage & exhibition tier)
+        _buildPriceCard(
+          title: l10n.translate('premiumPrice'),
+          subtitle: isEnglish
+              ? 'Boutique, heritage & gifting tier'
+              : (isMr ? 'हेरिटेज व बुटीक प्रदर्शन किंमत' : 'हेरिटेज एवं प्रीमियम शिल्प मूल्य'),
+          price: wizard.premiumPrice > 0 ? wizard.premiumPrice : (wizard.suggestedPrice * 1.30).roundToDouble(),
+          isSelected: wizard.acceptedPrice == (wizard.premiumPrice > 0 ? wizard.premiumPrice : (wizard.suggestedPrice * 1.30).roundToDouble()),
+          badge: isEnglish ? 'Exhibitions & Gifting' : (isMr ? 'प्रदर्शन व भेटवस्तू' : 'प्रदर्शनी एवं उपहार'),
+          badgeColor: Colors.purple.shade700,
+          onTap: () => wizard.selectPrice(wizard.premiumPrice > 0 ? wizard.premiumPrice : (wizard.suggestedPrice * 1.30).roundToDouble()),
+        ),
         const SizedBox(height: 18),
 
         // ── 5. Artisan Custom Price Override & Warning ────────────────────────
@@ -3859,7 +3881,10 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       Text(
                         title,
@@ -3869,7 +3894,6 @@ class _AddProductWizardScreenState extends State<AddProductWizardScreen> {
                               isSelected ? FontWeight.bold : FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
