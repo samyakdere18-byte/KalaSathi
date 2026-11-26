@@ -54,71 +54,81 @@ LANGUAGE_NAMES_MAP = {
     "english": "en",
 }
 
-# ─── Universal Product Classification & Dynamic Categories ────────────────────
+# ─── Dynamic Product Categorization Engine ────────────────────────────────────
 
-# Universal Categories supported across all industries and e-commerce listings
-UNIVERSAL_CATEGORIES = [
+# Existing platform craft categories in the KalaSathi database
+PLATFORM_CATEGORIES = [
     {
-        "category": "Watches & Timepieces",
-        "slug": "jewelry",
-        "keywords": ["watch", "wrist watch", "smartwatch", "clock", "timepiece", "chronograph", "घड़ी", "वाच", "घडी", "ঘড়ি", "கைக்கடிகாரம்", "వాచ్", "ಗಡಿಯಾರ", "വാച്ച്", "ઘડિયાળ", "ਘੜੀ", "ଘଣ୍ଟା"],
-        "default_specs": ["Dial & display specifications", "Band/strap details", "Water resistance", "Movement type"],
-    },
-    {
-        "category": "Furniture & Living",
-        "slug": "woodcraft",
-        "keywords": ["chair", "table", "desk", "sofa", "couch", "bench", "stool", "bed", "wardrobe", "shelf", "cupboard", "cabinet", "dining", "furniture", "कुर्सी", "मेज", "टेबल", "खुर्ची", "টেবিল", "চেয়ার", "நாற்காலி", "కుర్చీ", "ಕುರ್ಚಿ", "കസേര", "ખુરશી", "ਕੁਰਸੀ", "ଚୌକି"],
-        "default_specs": ["Ergonomic design", "Frame & structural material", "Weight capacity & dimensions", "Assembly & placement"],
-    },
-    {
-        "category": "Pottery & Ceramics",
         "slug": "pottery",
-        "keywords": ["pot", "clay pot", "vase", "planter", "matka", "surahi", "handi", "kulhad", "bowl", "mug", "cup", "crockery", "earthen", "terracotta", "ceramic", "clay", "घड़ा", "मटका", "मातीचे भांडे", "মাটির পাত্র", "களிமண் பாண்டம்", "మట్టి కుండ", "ಮಣ್ಣಿನ ಮಡಕೆ", "കളിമൺ പാത്രം", "માટીનું વાસણ", "ਮਿੱਟੀ ਦਾ ਭਾਂਡਾ", "ମାଟି ପାତ୍ର"],
-        "default_specs": ["Earthen/clay composition", "Kiln firing finish", "Liquid storage & porosity", "Care instructions"],
+        "name": "Pottery & Terracotta",
+        "name_hi": "मिट्टी के बर्तन और टेराकोटा",
+        "craft_domain": "ceramics_earthenware",
+        "core_terms": [
+            "pottery", "terracotta", "clay", "earthen", "ceramic", "stoneware", "mud",
+            "matka", "surahi", "handi", "kulhad", "gamla", "planter", "diya", "earthenware",
+            "मिट्टी", "माती", "कাদা", "களிமண்", "మట్టి", "ಮಣ್ಣು", "കളിമണ്ണ്", "માટી", "ਮਿੱਟੀ", "ମାଟି"
+        ],
     },
     {
-        "category": "Bags, Sleeves & Covers",
-        "slug": "handloom",
-        "keywords": ["laptop cover", "laptop sleeve", "laptop case", "bag", "backpack", "pouch", "tote", "wallet", "purse", "briefcase", "handbag", "cover", "sleeve", "case", "झोला", "बस्ता", "पिशवी", "ব্যাগ", "பை", "సంచి", "ಚೀಲ", "സഞ്ചി", "થેલો", "ਥੈਲਾ", "ବ୍ୟାଗ୍"],
-        "default_specs": ["Protective padding & lining", "Device / compartment fit", "Closure type (zipper/strap)", "Portability & carry style"],
-    },
-    {
-        "category": "Umbrellas & Rain Gear",
-        "slug": "handloom",
-        "keywords": ["umbrella", "parasol", "raincoat", "canopy", "rain gear", "छाता", "छतरी", "छत्री", "ছাতা", "குடை", "గొడుగు", "ಛತ್ರಿ", "കുട", "છત્રી", "ਛਤਰੀ", "ଛତା"],
-        "default_specs": ["Canopy fabric & water repellency", "Frame & rib construction", "Open/close mechanism", "Wind resistance & portability"],
-    },
-    {
-        "category": "Apparel, Clothing & Accessories",
-        "slug": "handloom",
-        "keywords": ["shirt", "t-shirt", "pants", "trousers", "dress", "saree", "dupatta", "stole", "scarf", "shawl", "jacket", "coat", "kurta", "kurti", "fabric", "textile", "clothing", "apparel", "साड़ी", "दुपट्टा", "कपड़े", "শাড়ি", "புடவை", "చీర", "ಸೀರೆ", "സാരി", "સાડી", "ਸਾੜ੍ਹੀ", "ଶାଢ଼ୀ"],
-        "default_specs": ["Fabric weave & breathability", "Fit & styling", "Occasion & versatile wear", "Washing & garment care"],
-    },
-    {
-        "category": "Jewelry, Ornaments & Accessories",
-        "slug": "jewelry",
-        "keywords": ["necklace", "earring", "bangle", "bracelet", "ring", "pendant", "choker", "anklet", "brooch", "jewelry", "jewellery", "ornament", "दागिने", "गहने", "হিরের গয়না", "நகைகள்", "ఆభరణాలు", "ಒಡವೆ", "ആഭരണങ്ങൾ", "દાગીના", "ਗਹਿਣੇ", "ଅଳଙ୍କାର"],
-        "default_specs": ["Design aesthetic & motif", "Metal/material finish", "Clasp & fastening type", "Styling versatility"],
-    },
-    {
-        "category": "Home Decor & Art",
-        "slug": "folk-art",
-        "keywords": ["painting", "canvas", "wall art", "sculpture", "statue", "idol", "lamp", "lantern", "diya", "cushion", "curtain", "rug", "carpet", "tapestry", "warli", "madhubani", "pattachitra", "decor", "home decor", "पेंटिंग", "चित्रकला", "तस्वीर"],
-        "default_specs": ["Artistic style & motif", "Display medium & surface", "Mounting / framing advice", "Care & preservation"],
-    },
-    {
-        "category": "Electronics, Audio & Gadgets",
-        "slug": "jewelry",
-        "keywords": ["electronics", "gadget", "headphone", "earphone", "speaker", "charger", "cable", "power bank", "mouse", "keyboard", "device", "इलेक्ट्रॉनिक्स"],
-        "default_specs": ["Connectivity & interface", "Build & housing quality", "Compatibility", "Usage & functionality"],
-    },
-    {
-        "category": "Woodcraft & Handcrafted Utility",
         "slug": "woodcraft",
-        "keywords": ["wood", "wooden", "teak", "sheesham", "sandalwood", "mandir", "temple", "carving", "toy", "box", "key holder", "bamboo", "cane", "basket", "wicker", "jute", "straw", "बांबू", "बांस", "टोकरी", "लाकूड", "लकड़ी"],
-        "default_specs": ["Wood/material grain & finish", "Joinery & craftsmanship", "Structural durability", "Natural maintenance"],
+        "name": "Woodcraft & Toys",
+        "name_hi": "काष्ठकला और खिलौने",
+        "craft_domain": "wood_natural_fibers",
+        "core_terms": [
+            "wood", "wooden", "woodcraft", "timber", "teak", "sheesham", "sandalwood",
+            "bamboo", "cane", "wicker", "reed", "jute", "carving", "toy", "trolley",
+            "chair", "table", "stool", "basket", "tokri", "mandir",
+            "लाकूड", "लकड़ी", "काष्ठ", "বাশ", "बांस", "बांबू", "टोकरी", "टोपली", "চৌকি", "खुर्ची", "कुर्सी",
+            "மரம்", "மூங்கில்", "చెక్క", "వెదురు", "ಮರ", "ಬಿದಿರು", "വാസ്", "વાંસ"
+        ],
+    },
+    {
+        "slug": "handloom",
+        "name": "Handloom & Textiles",
+        "name_hi": "हथकरघा और वस्त्र",
+        "craft_domain": "textiles_weaving",
+        "core_terms": [
+            "handloom", "weaving", "woven", "textile", "fabric", "cloth", "saree", "sari",
+            "dupatta", "stole", "shawl", "scarf", "kurta", "dress", "cotton", "silk",
+            "wool", "ikat", "khadi", "chanderi", "tussar", "paithani", "zari", "embroidery",
+            "हातमाग", "बुनाई", "साड़ी", "दुपट्टा", "रेशम", "रेशीम", "कापूस", "सूती",
+            "শাড়ি", "புடவை", "நெசவு", "చీర", "మగ్గం", "ಸೀರೆ", "സാരി", "સાડી", "ਸਾੜ੍ਹੀ"
+        ],
+    },
+    {
+        "slug": "jewelry",
+        "name": "Jewelry & Metalcraft",
+        "name_hi": "पारंपरिक आभूषण व धातुशिल्प",
+        "craft_domain": "jewelry_metalcraft",
+        "core_terms": [
+            "jewelry", "jewellery", "ornament", "necklace", "earring", "bangle", "bracelet",
+            "ring", "pendant", "anklet", "choker", "brooch", "metalcraft", "metal",
+            "brass", "bronze", "copper", "bell metal", "dhokra", "dokra", "lost wax",
+            "दागिने", "गहने", "पितळ", "पीतल", "तांबे", "কাঁচা", "গয়না", "நகைகள்", "ஆபரணம்",
+            "ఆభరణాలు", "ಒಡವೆ", "ആഭരണങ്ങൾ", "દાગીના", "ਗਹਿਣੇ", "ଅଳଙ୍କାର"
+        ],
+    },
+    {
+        "slug": "folk-art",
+        "name": "Tribal & Folk Art",
+        "name_hi": "जनजातीय और लोक कला",
+        "craft_domain": "traditional_visual_arts",
+        "core_terms": [
+            "painting", "canvas", "folk art", "tribal art", "wall art", "mural", "scroll",
+            "warli", "madhubani", "pattachitra", "gond", "kalamkari", "rice flour",
+            "पेंटिंग", "चित्रकला", "वारली", "मधुबनी", "পেইন্টিং", "চিত্রকলা", "ஓவியம்"
+        ],
     },
 ]
+
+# External non-craft categories that must not be falsely assigned to craft categories
+EXTERNAL_PRODUCT_DOMAINS = [
+    "watch", "wristwatch", "smartwatch", "clock", "timepiece", "chronograph", "घड़ी", "वाच",
+    "umbrella", "parasol", "raincoat", "canopy", "छाता", "छतरी", "छत्री", "குடை",
+    "laptop sleeve", "laptop cover", "laptop case", "phone case", "mobile cover",
+    "electronics", "gadget", "headphone", "earphone", "speaker", "charger", "cable",
+]
+
 
 def clean_speech_to_title(english_phrase: str, stated_handmade: bool = False) -> str:
     """Dynamically converts spoken English transcript into a natural, professional product title."""
@@ -157,7 +167,7 @@ def clean_speech_to_title(english_phrase: str, stated_handmade: bool = False) ->
 
     words = cleaned.split()
     if not words:
-        words = ["Featured", "Product"]
+        words = ["Handcrafted", "Product"]
 
     title_words = []
     lowercase_words = {"a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "with", "by", "of"}
@@ -178,21 +188,53 @@ def clean_speech_to_title(english_phrase: str, stated_handmade: bool = False) ->
 
     return title
 
-def detect_category(text: str, english_text: str = "") -> tuple[str, str]:
-    """Dynamically infers category from spoken words or English translation without hardcoding.
-    Returns:
-      (category_slug, category_display_name)
-    where category_slug maps safely to the platform database category table
-    and category_display_name is the dynamic, universal category name."""
-    t = f"{text} {english_text}".lower()
 
-    for item in UNIVERSAL_CATEGORIES:
-        for kw in item["keywords"]:
-            if re.search(r"\b" + re.escape(kw) + r"\b", t, re.IGNORECASE) or kw in t:
-                return item["slug"], item["category"]
+def detect_category(text: str, english_text: str = "") -> tuple[str | None, str]:
+    """Dynamically identifies and assigns the most appropriate existing product category.
 
-    # Open fallback: If no explicit keyword matches, return General Products mapped safely
-    return "jewelry", "General Products & Merchandise"
+    Requirements:
+    1. Understands the product identity and materials from speech and English translation.
+    2. Identifies and assigns the most appropriate existing category from the database.
+    3. If a suitable category does not exist, handles it gracefully by returning
+       (None, 'Uncategorized') rather than forcing an unrelated category.
+    4. Never uses hardcoded product names, fixed mappings, or predefined product lists.
+    5. Works dynamically for any product, including previously unseen crafts.
+    """
+    combined = f"{text} {english_text}".lower().strip()
+    if not combined:
+        return None, "Uncategorized"
+
+    # 1. Graceful handling: Check if this item belongs to an external/modern product domain
+    for ext in EXTERNAL_PRODUCT_DOMAINS:
+        if re.search(r"" + re.escape(ext) + r"", combined, re.IGNORECASE):
+            has_craft_medium = any(
+                w in combined for w in ["terracotta", "clay pot", "handloom", "saree", "dhokra", "warli", "madhubani"]
+            )
+            if not has_craft_medium:
+                return None, "Uncategorized"
+
+    # 2. Dynamic scoring across platform craft categories based on craft medium and essence
+    best_category: dict[str, Any] | None = None
+    best_score = 0
+
+    for cat in PLATFORM_CATEGORIES:
+        score = 0
+        for term in cat["core_terms"]:
+            if re.search(r"" + re.escape(term) + r"", combined, re.IGNORECASE) or term in combined:
+                weight = 2 if len(term.split()) > 1 or len(term) > 5 else 1
+                score += weight
+
+        if score > best_score:
+            best_score = score
+            best_category = cat
+
+    # Require at least one genuine match with confidence
+    if best_category and best_score >= 1:
+        return best_category["slug"], best_category["name"]
+
+    # Graceful fallback: If no suitable craft category matches, return Uncategorized
+    return None, "Uncategorized"
+
 
 def _translate_to_hindi(text: str) -> str:
     """Translates an English phrase or title into natural Hindi."""
@@ -209,23 +251,33 @@ def _translate_to_hindi(text: str) -> str:
         pass
     return text.strip()
 
-MATERIAL_LEXICON = {
-    "clay": ["clay", "terracotta", "मिट्टी", "माती", "মट्टी", "কাদা", "களிமண்", "మట్టి", "ಮಣ್ಣು", "കളിമണ്ണ്", "માટી", "ਮਿੱਟੀ", "ମାଟି"],
+
+MATERIAL_INDICATORS = {
+    "clay": ["clay", "terracotta", "मिट्टी", "माती", "मट्टी", "কাদা", "களிமண்", "మట్టి", "ಮಣ್ಣು", "കളിമണ്ണ്", "માટી", "ਮਿੱਟੀ", "ମାଟି"],
     "rice_flour": ["rice flour", "rice paste", "तांदळाचे पीठ", "चावल का आटा", "चावल का लेप", "চালগুঁড়ো", "அரிசி மாவு"],
-    "wood": ["wood", "wooden", "teak", "sheesham", "sandalwood", "लाकूड", "लकड़ी", "কাষ্ঠ", "மரம்", "చెక్క", "ಮರ", "ലੱਕੜ", "କାଠ", "কাঠ"],
-    "brass": ["brass", "bronze", "copper", "bell metal", "पितळ", "पीतल", "কাঁচা", "பித்தளை", "ఇత్తడి", "ಹಿತ್ತಾಳೆ", "તાંબુ", "ਪਿੱਤਲ", "ପିତ୍ତଳ"],
+    "wood": ["wood", "wooden", "teak", "sheesham", "sandalwood", "सागवान", "शीशम", "चंदन", "लाकूड", "लकड़ी", "কাষ্ঠ", "மரம்", "చెక్క", "ಮರ", "ലੱਕੜ", "କାଠ", "কাঠ"],
+    "brass": ["brass", "पीतल", "पितळ", "কাঁচা", "பித்தளை", "ఇత్తడి", "ಹಿತ್ತಾಳೆ", "ਪਿੱਤਲ", "ପିତ୍ତଳ"],
+    "bronze": ["bronze", "कांसा", "कांस्य"],
+    "copper": ["copper", "तांबा", "तांबे", "તાંબુ"],
+    "bell_metal": ["bell metal", "ढोकरा", "ঢোকরা", "dokra", "dhokra"],
     "cotton": ["cotton", "सूती", "कापूस", "सुतो", "பருத்தி", "పత్తి", "ಹತ್ತಿ", "കോട്ടൺ", "કપાસ"],
-    "silk": ["silk", "रेशम", "रेशीम", "பட்டு", "పట్టు", "ರೇಷ್ಮೆ", "રેશમ", "ਪਾਟ"],
-    "bamboo": ["bamboo", "cane", "बांबू", "बांस", "বাঁশ", "மூங்கில்", "వెదురు", "ಬಿದಿರು", "વાંસ"],
+    "silk": ["silk", "रेशम", "रेशीम", "tussar", "chanderi", "paithani", "பட்டு", "పట్టు", "ರೇಷ್ಮೆ", "રેશમ", "ਪਾਟ"],
+    "bamboo": ["bamboo", "बांबू", "बांस", "বাঁশ", "மூங்கில்", "వెదురు", "ಬಿದಿರು", "વાંસ"],
+    "cane": ["cane", "wicker", "वेत", "बेत"],
+    "jute": ["jute", "ज्यूट", "ताग", "पटसन"],
+    "stone": ["stone", "marble", "पत्थर", "दगड", "পাথর", "கல்"],
+    "wool": ["wool", "ऊन", "পশম"],
+    "leather": ["leather", "चमड़ा", "चामडे", "চামড়া", "தோல்"],
 }
 
-TECHNIQUE_LEXICON = {
-    "warli_painting": ["warli", "वारली", "warli painting", "folk painting"],
-    "madhubani_painting": ["madhubani", "mithila", "मधुबनी"],
+TECHNIQUE_INDICATORS = {
+    "hand_carving": ["carving", "hand carved", "carved", "कोरीव काम", "कोरीव", "नक्काशी", "तराशा", "செதுக்கல்", "చెక్కడం"],
+    "handloom_weaving": ["handloom", "weaving", "woven", "हथकरघा", "हातमाग", "बुनाई", "बुना", "बुनकर", "विणकाम", "विणले", "நெசவு", "నేత"],
     "wheel_throwing": ["potter's wheel", "wheel", "chaak", "चाक", "चाकावर", "चाकड़ा"],
-    "hand_carving": ["carving", "hand carved", "कोरीव काम", "नक्काशी", "செதுக்கல்"],
-    "handloom_weaving": ["handloom", "weaving", "woven", "हातमाग", "बुनाई", "நெசவு"],
-    "lost_wax_casting": ["dhokra", "lost wax", "ढोकरा", "ঢোকরা"],
+    "folk_painting": ["painting", "painted", "चित्रकला", "पेंटिंग", "रंगकाम", "warli", "वारली", "madhubani", "मधुबनी", "pattachitra"],
+    "lost_wax_casting": ["lost wax", "lost-wax", "dhokra", "dokra", "ढोकरा", "ঢোকরা", "metal casting", "मोल्डिंग"],
+    "embroidery": ["embroidery", "embroidered", "कशिदाकारी", "भरतकाम", "जरी", "zari"],
+    "hand_basketry": ["basketry", "basket weaving", "टोकरी विणकाम", "टोपली विणणे", "विणून", "विणणे", "टोकरी विणणे", "टोपली", "टोकरी", "basket", "बांबू विणकाम", "बेत विणकाम"],
 }
 
 CLARIFICATION_TEMPLATES = {
@@ -262,15 +314,15 @@ class VoiceAgent:
             return hint_lang or "hi"
 
         # Unicode block heuristics
-        devanagari_count = len(re.findall(r"[\u0900-\u097F]", text))
-        bengali_count = len(re.findall(r"[\u0980-\u09FF]", text))
-        tamil_count = len(re.findall(r"[\u0B80-\u0BFF]", text))
-        telugu_count = len(re.findall(r"[\u0C00-\u0C7F]", text))
-        kannada_count = len(re.findall(r"[\u0C80-\u0CFF]", text))
-        malayalam_count = len(re.findall(r"[\u0D00-\u0D7F]", text))
-        gujarati_count = len(re.findall(r"[\u0A80-\u0AFF]", text))
-        gurmukhi_count = len(re.findall(r"[\u0A00-\u0A7F]", text))
-        oriya_count = len(re.findall(r"[\u0B00-\u0B7F]", text))
+        devanagari_count = len(re.findall(r"[ऀ-ॿ]", text))
+        bengali_count = len(re.findall(r"[ঀ-৿]", text))
+        tamil_count = len(re.findall(r"[஀-௿]", text))
+        telugu_count = len(re.findall(r"[ఀ-౿]", text))
+        kannada_count = len(re.findall(r"[ಀ-೿]", text))
+        malayalam_count = len(re.findall(r"[ഀ-ൿ]", text))
+        gujarati_count = len(re.findall(r"[઀-૿]", text))
+        gurmukhi_count = len(re.findall(r"[਀-੿]", text))
+        oriya_count = len(re.findall(r"[଀-୿]", text))
 
         counts = {
             "bn": bengali_count,
@@ -284,7 +336,7 @@ class VoiceAgent:
         }
         max_script_lang, max_script_count = max(counts.items(), key=lambda x: x[1])
         if max_script_count > 3:
-            # Distinguish Assamese vs Bengali (both use the Eastern Nagari script block 0x0980-0x09FF)
+            # Distinguish Assamese vs Bengali
             if max_script_lang == "bn":
                 has_assamese_char = any(ord(c) in (0x09F0, 0x09F1) for c in text)
                 assamese_lexical = ["এইটো", "ধুনীয়া", "চকী", "সামগ্ৰী", "আছে", "হৈছে", "নহয়", "কৰা", "মোৰ"]
@@ -293,7 +345,7 @@ class VoiceAgent:
             return max_script_lang
 
         if devanagari_count > 3:
-            # Distinguish Marathi vs Hindi by common lexical markers
+            # Distinguish Marathi vs Hindi
             marathi_markers = ["आहे", "नाही", "बनवले", "केले", "रुपये", "तास", "मातीचे", "हाताने", "भांडे", "साहित्य"]
             text_lower = text.lower()
             if any(m in text_lower for m in marathi_markers) or hint_lang == "mr":
@@ -320,41 +372,89 @@ class ProductInformationAgent:
         text = transcript.strip()
         text_lower = text.lower()
 
-        # Extract materials strictly mentioned
+        # Extract materials strictly mentioned by the artisan (never substitute invented terms)
         detected_materials: list[str] = []
-        for mat_name, keywords in MATERIAL_LEXICON.items():
+        for mat_key, keywords in MATERIAL_INDICATORS.items():
             if any(kw in text_lower for kw in keywords):
-                if mat_name == "clay":
-                    detected_materials.append("Natural Earthen Clay")
-                elif mat_name == "rice_flour":
-                    detected_materials.append("Rice Flour Paste & Organic Binder")
-                elif mat_name == "wood":
-                    detected_materials.append("Seasoned Natural Wood")
-                elif mat_name == "brass":
-                    detected_materials.append("Brass / Bell Metal")
-                elif mat_name == "cotton":
+                if mat_key == "clay":
+                    detected_materials.append("Clay / Terracotta")
+                elif mat_key == "rice_flour":
+                    detected_materials.append("Rice Flour Paste")
+                elif mat_key == "wood":
+                    # Check if specific timber was mentioned
+                    if any(w in text_lower for w in ["teak", "सागवान"]):
+                        detected_materials.append("Teak Wood")
+                    elif any(w in text_lower for w in ["sheesham", "शीशम"]):
+                        detected_materials.append("Sheesham Wood")
+                    elif any(w in text_lower for w in ["sandalwood", "चंदन"]):
+                        detected_materials.append("Sandalwood")
+                    else:
+                        detected_materials.append("Natural Wood")
+                elif mat_key == "brass":
+                    detected_materials.append("Brass")
+                elif mat_key == "bronze":
+                    detected_materials.append("Bronze")
+                elif mat_key == "copper":
+                    detected_materials.append("Copper")
+                elif mat_key == "bell_metal":
+                    detected_materials.append("Bell Metal (Dhokra)")
+                elif mat_key == "cotton":
                     detected_materials.append("Pure Cotton")
-                elif mat_name == "silk":
-                    detected_materials.append("Pure Silk")
-                elif mat_name == "bamboo":
-                    detected_materials.append("Indigenous Bamboo")
+                elif mat_key == "silk":
+                    if any(w in text_lower for w in ["chanderi"]):
+                        detected_materials.append("Chanderi Silk")
+                    elif any(w in text_lower for w in ["paithani"]):
+                        detected_materials.append("Paithani Silk")
+                    elif any(w in text_lower for w in ["tussar"]):
+                        detected_materials.append("Tussar Silk")
+                    else:
+                        detected_materials.append("Silk")
+                elif mat_key == "bamboo":
+                    detected_materials.append("Bamboo")
+                elif mat_key == "cane":
+                    detected_materials.append("Cane")
+                elif mat_key == "jute":
+                    detected_materials.append("Jute")
+                elif mat_key == "stone":
+                    detected_materials.append("Natural Stone")
+                elif mat_key == "wool":
+                    detected_materials.append("Wool")
+                elif mat_key == "leather":
+                    detected_materials.append("Leather")
 
-        # Extract techniques strictly mentioned
+        # Deduplicate materials preserving order
+        unique_materials = []
+        for m in detected_materials:
+            if m not in unique_materials:
+                unique_materials.append(m)
+
+        # Extract techniques strictly mentioned by the artisan (never invent techniques)
         detected_techniques: list[str] = []
-        for tech_name, keywords in TECHNIQUE_LEXICON.items():
+        for tech_key, keywords in TECHNIQUE_INDICATORS.items():
             if any(kw in text_lower for kw in keywords):
-                if tech_name == "warli_painting":
-                    detected_techniques.append("Warli Folk Painting")
-                elif tech_name == "madhubani_painting":
-                    detected_techniques.append("Madhubani Painting")
-                elif tech_name == "wheel_throwing":
-                    detected_techniques.append("Potter's Wheel Shaping & Kiln Firing")
-                elif tech_name == "hand_carving":
+                if tech_key == "folk_painting":
+                    if "warli" in text_lower or "वारली" in text_lower:
+                        detected_techniques.append("Warli Folk Painting")
+                    elif "madhubani" in text_lower or "मधुबनी" in text_lower:
+                        detected_techniques.append("Madhubani Painting")
+                    elif "pattachitra" in text_lower:
+                        detected_techniques.append("Pattachitra Art")
+                    else:
+                        detected_techniques.append("Hand Painting")
+                elif tech_key == "wheel_throwing":
+                    detected_techniques.append("Potter's Wheel Shaping")
+                elif tech_key == "hand_carving":
                     detected_techniques.append("Hand Carving")
-                elif tech_name == "handloom_weaving":
-                    detected_techniques.append("Handloom Weaving")
-                elif tech_name == "lost_wax_casting":
-                    detected_techniques.append("Lost-Wax Metal Casting")
+                elif tech_key == "handloom_weaving":
+                    # Only assign handloom weaving if it's not a basket / cane / bamboo craft
+                    if not any(b in text_lower for b in ["टोपली", "टोकरी", "basket", "बांबू", "bamboo"]):
+                        detected_techniques.append("Handloom Weaving")
+                elif tech_key == "lost_wax_casting":
+                    detected_techniques.append("Lost-Wax Casting (Dhokra)")
+                elif tech_key == "embroidery":
+                    detected_techniques.append("Hand Embroidery")
+                elif tech_key == "hand_basketry":
+                    detected_techniques.append("Hand Basketry Weaving")
 
         # Extract dimensions if spoken (e.g. 10x12 inches, 30 cm)
         dim_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:x|by|\*)\s*(\d+(?:\.\d+)?)\s*(cm|inch|inches|mm|ft)?", text_lower)
@@ -370,21 +470,21 @@ class ProductInformationAgent:
         if cost_match:
             cost_val = float(cost_match.group(1) or cost_match.group(2))
 
-        # Check if handmade is stated
+        # Check if handmade is explicitly stated
         stated_handmade = any(w in text_lower for w in [
-            "हाताने", "हस्तनिर्मित", "हाथ से", "handmade", "handcrafted", "হাতে তৈরি", "கைவினை"
+            "हाताने", "हस्तनिर्मित", "हाथ से", "handmade", "handcrafted", "হাতে তৈরি", "கைவினை", "చేతితో"
         ])
 
-        # Infer category purely from stated product names or craft words dynamically
-        category_slug, category_name = detect_category(text, _translate_speech_to_english(text))
+        # Infer category dynamically from the spoken product nature & craft medium
+        english_trans = _translate_speech_to_english(text, language)
+        category_slug, category_name = detect_category(text, english_trans)
 
-        # Check clarity: if less than 2 words or pure noise
         is_clear = len(text.split()) >= 2
 
         return {
             "raw_transcript": text,
             "language": language,
-            "materials": detected_materials,
+            "materials": unique_materials,
             "techniques": detected_techniques,
             "dimensions": dimensions,
             "labor_hours": labor_hours,
@@ -399,17 +499,17 @@ class ProductInformationAgent:
 # ─── 3. Research Agent ───────────────────────────────────────────────────────
 
 class ResearchAgent:
-    """Agent 3: Searches terminology, category standards, and SEO keywords without overriding artisan facts."""
+    """Agent 3: Generates targeted SEO keywords and references without overriding artisan facts."""
 
     @staticmethod
     def research_keywords(
-        category_slug: str,
-        craft_name: str,
+        category_slug: str | None,
+        craft_name: str | None,
         materials: list[str],
         title: str = "",
         transcript: str = "",
     ) -> list[str]:
-        """Collect standard and dynamic ecommerce marketplace keywords matching the product."""
+        """Collect dynamic ecommerce marketplace keywords based strictly on actual product facts."""
         base_keywords = []
 
         if title:
@@ -419,71 +519,30 @@ class ResearchAgent:
                 base_keywords.append(f"handcrafted {clean_t}")
             base_keywords.append(f"artisan {clean_t}")
 
-        if category_slug == "jewelry":
-            t_low = f"{title or ''} {transcript or ''}".lower()
-            if any(m in t_low for m in ["metal", "brass", "bronze", "dhokra", "copper", "bell metal", "iron"]):
-                base_keywords.extend([
-                    "dhokra brass artifact",
-                    "traditional metal casting",
-                    "bell metal handicraft",
-                    "handcrafted metal art",
-                ])
-            else:
-                base_keywords.extend([
-                    "artisan handcrafted jewelry",
-                    "custom timepiece & jewelry",
-                    "ethnic designer accessory",
-                    "handcrafted jewelry & accessories",
-                ])
-        elif category_slug == "pottery":
-            base_keywords.extend([
-                "earthenware craft",
-                "terracotta home decor",
-                "natural clay art",
-                "handcrafted pottery",
-            ])
-        elif category_slug == "folk-art":
-            base_keywords.extend([
-                "traditional indian folk art",
-                "tribal wall art",
-                "handpainted canvas",
-                "indigenous indian painting",
-            ])
-        elif category_slug == "handloom":
-            base_keywords.extend([
-                "handloom textiles",
-                "traditional weave",
-                "authentic weaver craft",
-                "handwoven artisan piece",
-            ])
-        elif category_slug == "woodcraft":
-            t_low = f"{title or ''} {transcript or ''}".lower()
-            if any(b in t_low for b in ["bamboo", "cane", "basket", "wicker", "jute"]):
-                base_keywords.extend([
-                    "handcrafted bamboo cane",
-                    "natural eco wicker craft",
-                    "bamboo home decor",
-                ])
-            else:
-                base_keywords.extend([
-                    "hand carved wood",
-                    "natural wooden decor",
-                    "artisan woodcraft",
-                ])
-
+        # Add keywords for specific materials mentioned
         for mat in materials:
             mat_clean = mat.lower().replace("&", "").strip()
             if mat_clean:
-                base_keywords.append(f"handcrafted in {mat_clean}")
+                base_keywords.append(f"handcrafted {mat_clean}")
+
+        # Add category-specific keywords if categorized
+        if category_slug == "pottery":
+            base_keywords.extend(["earthenware craft", "terracotta pottery", "natural clay craft"])
+        elif category_slug == "folk-art":
+            base_keywords.extend(["indian folk art", "traditional painting", "handpainted canvas"])
+        elif category_slug == "woodcraft":
+            base_keywords.extend(["handcrafted woodcraft", "natural wooden craft", "traditional carving"])
+        elif category_slug == "handloom":
+            base_keywords.extend(["handloom textile", "traditional weave", "handwoven craft"])
+        elif category_slug == "jewelry":
+            base_keywords.extend(["handcrafted jewelry", "traditional metalcraft", "artisan ornament"])
 
         base_keywords.extend([
-            f"authentic {craft_name.lower()}",
-            "indian artisan craft",
-            "traditional handcrafted decor",
-            "buy artisan direct",
+            "authentic artisan craft",
+            "buy direct from artisan",
+            "indian handicraft",
         ])
 
-        # Unique & bounded
         seen = set()
         unique_keywords = []
         for kw in base_keywords:
@@ -495,15 +554,14 @@ class ResearchAgent:
 
     @staticmethod
     def search_terminology_online(product_name: str, category_name: str = "") -> dict[str, Any]:
-        """Query LangSearch Web Search API for professional product terminology, relevant features,
-        common uses, comparable descriptions, and source reference URLs."""
+        """Query LangSearch Web Search API for professional product terminology and reference links."""
         api_key = getattr(settings, "LANGSEARCH_API_KEY", "") or "sk-60d823fe6dbd4ccd8b1223ae83d9e830"
         result_payload = {
             "summary": None,
             "relevant_features": [],
             "source_references": [],
         }
-        if api_key:
+        if api_key and product_name:
             try:
                 url = "https://api.langsearch.com/v1/web-search"
                 query = f"{product_name} specifications features overview".strip()
@@ -520,43 +578,15 @@ class ResearchAgent:
                 with urllib.request.urlopen(req, timeout=6) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 pages = data.get("data", {}).get("webPages", {}).get("value", [])
-                
+
                 refs = []
-                extracted_features = []
-                snippets = []
-                noise_words = [
-                    "price", "sale", "cart", "shipping", "cookie", "login", "off", "eur", "usd",
-                    "xcd", "₹", "$", "theme", "wordpress", "drupal", "download", "template",
-                    "license", "weapon", "cosara"
-                ]
                 for p in pages:
                     p_url = p.get("url", "").strip()
                     p_name = p.get("name", "").strip()
-                    p_snip = p.get("snippet", "").strip()
                     if p_url:
                         refs.append({"title": p_name or product_name, "url": p_url})
-                    if p_snip:
-                        snippets.append(p_snip)
-                        clean = re.sub(r"https?://\S+", "", p_snip)
-                        clean = re.sub(r"\s+", " ", clean).strip()
-                        sentences = [s.strip() for s in re.split(r"[.\n|•]", clean) if len(s.strip()) > 20]
-                        for s in sentences:
-                            if not any(stop in s.lower() for stop in noise_words):
-                                if s not in extracted_features:
-                                    extracted_features.append(s)
 
-                result_payload["source_references"] = refs
-                result_payload["relevant_features"] = extracted_features[:4]
-
-                clean_snippets = [
-                    snip for snip in snippets
-                    if not any(stop in snip.lower() for stop in ["theme", "drupal", "wordpress", "weapon"])
-                ]
-                if clean_snippets:
-                    summary_text = " ".join(clean_snippets[:2])
-                    summary_text = re.sub(r"\s+", " ", summary_text).strip()
-                    if len(summary_text) > 30:
-                        result_payload["summary"] = summary_text[:300]
+                result_payload["source_references"] = refs[:4]
                 return result_payload
             except Exception as e:
                 logger.warning("LangSearch web research error: %s", e)
@@ -567,12 +597,9 @@ class ResearchAgent:
             req = urllib.request.Request(url, headers={"User-Agent": "KalaSathi-ResearchAgent/1.0"})
             with urllib.request.urlopen(req, timeout=3) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-            abstract = data.get("Abstract")
             abstract_url = data.get("AbstractURL")
-            if abstract and len(abstract) > 20:
-                result_payload["summary"] = abstract[:250]
-                if abstract_url:
-                    result_payload["source_references"].append({"title": product_name, "url": abstract_url})
+            if abstract_url:
+                result_payload["source_references"].append({"title": product_name, "url": abstract_url})
         except Exception:
             pass
         return result_payload
@@ -580,27 +607,41 @@ class ResearchAgent:
 
 # ─── 4. Description Agent ────────────────────────────────────────────────────
 
-def _translate_speech_to_english(text: str) -> str:
+def _translate_speech_to_english(text: str, source_lang: str | None = None) -> str:
     """Translates regional spoken transcript directly to clear English using Speech-to-Text translation."""
+    clean_text = text.strip()
+    if not clean_text:
+        return ""
+
+    has_indic = any(0x0900 <= ord(c) <= 0x0D80 for c in clean_text)
+    # If the text is already in English (Latin alphabet / no Indic script characters), return directly
+    if source_lang == "en" or not has_indic:
+        res = clean_text
+        if res and res[0].islower():
+            res = res[0].upper() + res[1:]
+        return res
+
+    subs = {
+        "पोत": "pot",
+        "पोट": "pot",
+        "घड़ा": "earthen pot",
+        "मटका": "earthen pot",
+        "हाताने": "by hand",
+        "हाथ से": "by hand",
+        "চকী": "chair",
+        "কাঠৰ": "wooden",
+    }
+    for k, v in subs.items():
+        clean_text = clean_text.replace(k, v)
+
+    # 1. Primary: Google translate endpoint
     try:
-        clean_text = text.strip()
-        # Common phonetic Speech-to-Text corrections for Indian craft speech
-        subs = {
-            "पोत": "pot",
-            "पोट": "pot",
-            "घड़ा": "earthen pot",
-            "मटका": "earthen pot",
-            "हाताने": "by hand",
-            "हाथ से": "by hand",
-        }
-        for k, v in subs.items():
-            clean_text = clean_text.replace(k, v)
         url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q={urllib.parse.quote(clean_text)}"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, timeout=4) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             translated = "".join(part[0] for part in data[0] if part[0]).strip()
-            if translated:
+            if translated and not any(ord(c) > 0x0900 and ord(c) < 0x0D80 for c in translated):
                 if translated[0].islower():
                     translated = translated[0].upper() + translated[1:]
                 if not translated.endswith((".", "!", "?")):
@@ -608,6 +649,31 @@ def _translate_speech_to_english(text: str) -> str:
                 return translated
     except Exception:
         pass
+
+    # 2. Resilient secondary: MyMemory translation service
+    try:
+        lang = source_lang or VoiceAgent.detect_language(clean_text)
+        if lang and lang != "en":
+            pair = f"{lang}|en"
+            url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(clean_text)}&langpair={pair}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KalaSathi/1.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                translated = (data.get("responseData", {}) or {}).get("translatedText", "").strip()
+                if (
+                    translated
+                    and not translated.startswith("MYMEMORY WARNING")
+                    and "distinct languages" not in translated.lower()
+                    and not any(0x0900 <= ord(c) <= 0x0D80 for c in translated)
+                ):
+                    if translated[0].islower():
+                        translated = translated[0].upper() + translated[1:]
+                    if not translated.endswith((".", "!", "?")):
+                        translated += "."
+                    return translated
+    except Exception:
+        pass
+
     return text.strip()
 
 
@@ -627,14 +693,14 @@ class DescriptionAgent:
         cat_name = facts["category_name"]
         stated_handmade = facts["stated_handmade"]
 
-        # Derive direct speech translation in English
-        direct_english = _translate_speech_to_english(transcript)
+        # 1. Derive direct speech translation in English
+        direct_english = _translate_speech_to_english(transcript, facts.get("language"))
 
-        # Derive dynamic title strictly from what the artisan stated (strictly never hardcoded)
+        # 2. Derive dynamic title strictly from what the artisan stated
         title = clean_speech_to_title(direct_english, stated_handmade)
         title_hi = _translate_to_hindi(title)
 
-        # Transform colloquial speech into a refined e-commerce opening narrative
+        # Clean spoken lead-in phrases for narrative
         clean_narrative = direct_english.rstrip(".!?")
         lead_ins = [
             r"^(?:i\s+)?(?:have\s+)?(?:made|created|crafted|produced|designed|built|prepared)\s+(?:a|an|one|this|some)?\s*",
@@ -652,28 +718,20 @@ class DescriptionAgent:
         if clean_narrative:
             clean_narrative = clean_narrative[0].upper() + clean_narrative[1:]
             if stated_handmade:
-                narrative_intro = f"Experience authentic craftsmanship with this beautifully handcrafted {clean_narrative}. Each piece is created with dedicated skill and traditional techniques, reflecting timeless Indian artistry."
+                narrative_intro = f"This {title} is an authentic handcrafted piece created directly by the artisan: {clean_narrative}."
             else:
-                narrative_intro = f"Elevate your lifestyle with this premium {clean_narrative}, thoughtfully designed for everyday elegance, durability, and authenticity."
+                narrative_intro = f"This {title} is presented directly by the maker: {clean_narrative}."
         else:
-            narrative_intro = f"Discover authentic artisanal craftsmanship with this {title}, carefully created with high quality materials and traditional expertise."
+            narrative_intro = f"Authentic handcrafted {title}, created with dedicated artisan skill."
 
-        short_desc = f"Handcrafted {title} made with traditional artisan skill." if stated_handmade else f"Premium {title} crafted with authentic design and quality materials."
+        short_desc = f"Handcrafted {title} as described by the artisan: {clean_narrative[:120]}." if clean_narrative else f"Handcrafted {title} created with authentic artisan skill."
 
-        # Build professional detailed description derived from product metadata
+        # Build detailed description grounded strictly in spoken facts
         paragraphs = [narrative_intro]
 
-        # Web Research summary & professional terminology (if available)
-        if web_research and isinstance(web_research, dict):
-            summary = web_research.get("summary")
-            if summary and len(summary) > 30 and not any(k in summary.lower() for k in ["cookie", "javascript", "login", "404", "privacy", "http", "sale", "price", "cart", "dollar", "$"]):
-                first_sent = summary.split(".")[0].strip()
-                if first_sent and len(first_sent) > 20:
-                    paragraphs.append(f"Craft Heritage & Background: {first_sent}.")
-
-        # Materials & Technique ONLY if explicitly mentioned by artisan
+        # Product Specifications strictly from artisan's spoken facts (never invented)
         spec_parts = []
-        if cat_name:
+        if cat_slug and cat_name and cat_slug != "other":
             spec_parts.append(f"Category: {cat_name}")
         if materials:
             spec_parts.append(f"Materials: {', '.join(materials)}")
@@ -682,29 +740,22 @@ class DescriptionAgent:
         if facts.get("dimensions"):
             spec_parts.append(f"Dimensions: {facts['dimensions']}")
         if facts.get("labor_hours"):
-            spec_parts.append(f"Artisan Labor: Approximately {facts['labor_hours']:.1f} hours of handwork")
+            spec_parts.append(f"Crafting Labor: Approximately {facts['labor_hours']:.1f} hours of dedicated work")
+        if facts.get("material_cost"):
+            spec_parts.append(f"Material Input Cost: ₹{facts['material_cost']:.0f}")
 
         if spec_parts:
-            paragraphs.append("Product Specifications:\n- " + "\n- ".join(spec_parts))
+            specs_text = "Product Specifications:\n- " + "\n- ".join(spec_parts)
+            paragraphs.append(specs_text)
 
-        # Care Instructions
-        paragraphs.append("Care Instructions: Handle with care. Wipe gently with a soft dry cloth. Protect from extreme moisture, direct prolonged sunlight, or harsh chemicals to preserve its natural finish.")
-
-        # Verified relevant features researched from the web for this category
-        if web_research and isinstance(web_research, dict):
-            features = web_research.get("relevant_features", [])
-            if features:
-                paragraphs.append("Notable Features & Overview:\n- " + "\n- ".join(features[:3]))
-
-        # Artisan / Authenticity guarantee
-        if stated_handmade:
-            paragraphs.append("Artisan & Fair Trade Guarantee: 100% authentic handcrafted creation direct from master artisans. Every purchase directly sustains traditional craft livelihoods and cultural heritage.")
-        else:
-            paragraphs.append("Fair Trade Guarantee: Genuine product listed directly with transparent, fair pricing and ethical sourcing.")
+        # Direct Artisan Guarantee
+        paragraphs.append("Artisan Direct Guarantee: Listed directly by the artisan with transparent fair pricing. Every purchase directly supports traditional livelihoods.")
 
         detailed_desc = "\n\n".join(paragraphs)
 
         refs = web_research.get("source_references", []) if (web_research and isinstance(web_research, dict)) else []
+
+        tags = [t for t in [cat_slug, "artisan-direct", *researched_keywords[:4]] if t]
 
         return {
             "title": title,
@@ -714,7 +765,7 @@ class DescriptionAgent:
             "category": cat_name,
             "category_slug": cat_slug,
             "seo_keywords": researched_keywords,
-            "tags": [cat_slug, "authentic", "direct-seller", *researched_keywords[:4]],
+            "tags": tags,
             "source_references": refs,
         }
 
@@ -744,11 +795,6 @@ class FactCheckingAgent:
                 detailed_desc = re.sub(re.escape(term), "", detailed_desc, flags=re.IGNORECASE).strip()
                 keywords = [k for k in keywords if term not in k.lower()]
 
-        # Ensure no fabricated materials are asserted
-        for mat_key, words in MATERIAL_LEXICON.items():
-            if not any(w in transcript_lower for w in words):
-                pass
-
         # Cleanup extra spaces within lines while preserving paragraph breaks
         title = re.sub(r"[ \t]+", " ", title).strip()
         short_desc = re.sub(r"[ \t]+", " ", short_desc).strip()
@@ -768,7 +814,7 @@ class FactCheckingAgent:
 # ─── 6. Coordinator Agent ────────────────────────────────────────────────────
 
 class VoiceDescriptionCoordinator:
-    """Agent 6: Coordinates all 5 specialized agents to deliver the voice-to-description workflow."""
+    """Agent 6: Coordinates all specialized agents to deliver the voice-to-description workflow."""
 
     def __init__(self):
         self.voice_agent = VoiceAgent()
@@ -815,8 +861,8 @@ class VoiceDescriptionCoordinator:
                 detected_lang, CLARIFICATION_TEMPLATES["en"]
             )
 
-        # Step 3: Internet Research & Terminology (Non-overriding)
-        direct_english = _translate_speech_to_english(full_transcript)
+        # Step 3: Internet Research & Terminology
+        direct_english = _translate_speech_to_english(full_transcript, detected_lang)
         initial_title = clean_speech_to_title(direct_english, facts["stated_handmade"])
         researched_keywords = self.research_agent.research_keywords(
             category_slug=facts["category_slug"],

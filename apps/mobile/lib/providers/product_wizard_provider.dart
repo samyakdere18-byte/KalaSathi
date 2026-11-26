@@ -1669,54 +1669,30 @@ $cleanCare Protect from excess moisture and extreme temperatures.
 
   void ensureFairPricingInitialized() {
     if (_suggestedPrice <= 0) {
-      double base;
       if (_hasArtisanCostInputs && (_materialCost > 0 || _laborHours > 0)) {
-        final mat = _materialCost > 0 ? _materialCost : 120.0;
-        final labor = (_laborHours > 0 ? _laborHours : 4.0) * (_hourlyRate > 0 ? _hourlyRate : 85.0);
-        final pkg = _packagingCost > 0 ? _packagingCost : 30.0;
-        final shp = _shippingCost > 0 ? _shippingCost : 60.0;
-        base = (mat + labor + pkg + shp) * 1.30;
-      } else {
-        switch (_categorySlug.toLowerCase()) {
-          case 'pottery':
-            base = 450.0;
-            break;
-          case 'woodcraft':
-            base = 750.0;
-            break;
-          case 'jewelry':
-            base = 650.0;
-            break;
-          case 'handloom':
-            base = 850.0;
-            break;
-          case 'folkart':
-            base = 600.0;
-            break;
-          default:
-            base = 550.0;
-        }
-      }
-      _costFloor = (base * 0.75).roundToDouble();
-      _suggestedPrice = base.roundToDouble();
-      _premiumPrice = (base * 1.30).roundToDouble();
-      if (_customPriceOverride == null) {
-        _acceptedPrice = _suggestedPrice;
-      }
-      _priceRangeMin = _costFloor;
-      _priceRangeMax = _premiumPrice;
-      if (_priceExplanation.isEmpty) {
-        _priceExplanation = 'Fair pricing evaluated using market benchmarks for authentic craft products.';
-      }
-      if (_pricingSources.isEmpty) {
-        _pricingSources = [
-          {
-            'source': 'KalaSathi Artisan Market Index',
-            'comparable_title': 'Authentic Handcrafted ${_titleEn.isNotEmpty ? _titleEn : "Artisan Craft"}',
-            'listed_price': _suggestedPrice,
-            'url': 'https://kalasathi-api.onrender.com/api/v1/products',
+        final mat = _materialCost > 0 ? _materialCost : 0.0;
+        final labor = (_laborHours > 0 ? _laborHours : 0.0) * (_hourlyRate > 0 ? _hourlyRate : 85.0);
+        final pkg = _packagingCost > 0 ? _packagingCost : 0.0;
+        final shp = _shippingCost > 0 ? _shippingCost : 0.0;
+        final totalCost = mat + labor + pkg + shp;
+        final base = totalCost > 0 ? totalCost * 1.30 : 0.0;
+        if (base > 0) {
+          _costFloor = totalCost.roundToDouble();
+          _suggestedPrice = base.roundToDouble();
+          _premiumPrice = (base * 1.30).roundToDouble();
+          if (_customPriceOverride == null) {
+            _acceptedPrice = _suggestedPrice;
           }
-        ];
+          _priceRangeMin = _costFloor;
+          _priceRangeMax = _premiumPrice;
+          if (_priceExplanation.isEmpty) {
+            _priceExplanation = 'Calculated from artisan material and labor cost inputs.';
+          }
+        }
+      } else {
+        if (_priceExplanation.isEmpty) {
+          _priceExplanation = 'No live marketplace comparables found. Please enter your material cost and crafting hours, or specify your price directly.';
+        }
       }
       _pricingError = null;
     }

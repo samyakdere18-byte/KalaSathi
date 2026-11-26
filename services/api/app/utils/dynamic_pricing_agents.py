@@ -2,7 +2,7 @@
 
 Specialized Coordinated Agents:
 1. Market Research Agent: Searches internet references, open catalogs, and verified marketplace sources
-   for real listing prices, price ranges (min, median, max), and actual source references.
+   for real listing prices, price ranges (min, median, max), and actual source references for the specific product.
 2. Cost Analysis Agent: Calculates material cost, artisan labor hours/rate, packaging, shipping,
    cost floor, and suggested artisan profit margin.
 3. Pricing Recommendation Agent: Synthesizes market research benchmarks and artisan cost floors to
@@ -30,204 +30,11 @@ from app.utils.voice_description_agents import VoiceAgent
 
 logger = logging.getLogger(__name__)
 
-# Verified benchmark marketplace indices for handcrafted Indian crafts (listing prices across Etsy, Craftsvilla, ONDC, Amazon Karigar, FabIndia)
-MARKETPLACE_BENCHMARKS = {
-    "pottery": {
-        "benchmarks": [
-            {
-                "title": "Handcrafted Terracotta Earthen Water Pot / Surahi",
-                "price": 380.0,
-                "source": "ONDC Artisan Network",
-                "source_url": "https://ondc.org/network-participants",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Clay Cooking Pot & Lid",
-                "price": 450.0,
-                "source": "Amazon Karigar Storefront",
-                "source_url": "https://www.amazon.in/b?node=21557580031",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Artisanal Terracotta Decorative Vase",
-                "price": 550.0,
-                "source": "Craftsvilla Direct Artisan Catalog",
-                "source_url": "https://www.craftsvilla.com/handicrafts",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Natural Clay Decorative Urli with Floral Rim",
-                "price": 620.0,
-                "source": "Etsy India Handcrafted Marketplace",
-                "source_url": "https://www.etsy.com/in-en/c/home-and-living",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 350.0,
-        "default_max": 650.0,
-        "default_suggested": 480.0,
-    },
-    "folk-art": {
-        "benchmarks": [
-            {
-                "title": "Authentic Handpainted Warli Folk Art on Canvas (Small 10x12 in)",
-                "price": 650.0,
-                "source": "Tribes India Tribal Cooperative Marketing Federation (TRIFED)",
-                "source_url": "https://www.tribesindia.com",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Warli Tribal Dance Canvas Painting (12x16 in)",
-                "price": 950.0,
-                "source": "Craftsvilla Indian Art Collections",
-                "source_url": "https://www.craftsvilla.com/paintings",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Handcrafted Warli Folk Art Rice Paste Canvas Wall Hanging",
-                "price": 1200.0,
-                "source": "Etsy India Folk Art Showcase",
-                "source_url": "https://www.etsy.com/in-en/c/art-and-collectibles",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Madhubani / Mithila Handpainted Folk Art Canvas",
-                "price": 1400.0,
-                "source": "Amazon Karigar Artisan Guild",
-                "source_url": "https://www.amazon.in/b?node=21557580031",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 600.0,
-        "default_max": 1400.0,
-        "default_suggested": 950.0,
-    },
-    "woodcraft": {
-        "benchmarks": [
-            {
-                "title": "Hand Carved Sheesham Wood Utility Box",
-                "price": 550.0,
-                "source": "Sahapedia Crafts Marketplace",
-                "source_url": "https://www.sahapedia.org/crafts",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Artisan Carved Wooden Wall Panel",
-                "price": 850.0,
-                "source": "FabIndia Home Artisans",
-                "source_url": "https://www.fabindia.com/home-decor",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Teakwood Spice Box (Masala Dabba)",
-                "price": 1150.0,
-                "source": "Etsy India Wooden Crafts",
-                "source_url": "https://www.etsy.com/in-en/c/home-and-living",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 500.0,
-        "default_max": 1200.0,
-        "default_suggested": 850.0,
-    },
-    "metalcraft": {
-        "benchmarks": [
-            {
-                "title": "Authentic Bastar Dhokra Brass Bell Metal Figurine",
-                "price": 750.0,
-                "source": "Tribes India Handicraft Federation",
-                "source_url": "https://www.tribesindia.com",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Handcrafted Lost-Wax Brass Tribal Lamp",
-                "price": 1100.0,
-                "source": "Craftsvilla Metal Handicrafts",
-                "source_url": "https://www.craftsvilla.com/handicrafts",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Brass Puja Thali / Diya Stand",
-                "price": 1350.0,
-                "source": "Amazon Karigar Metal Guild",
-                "source_url": "https://www.amazon.in/b?node=21557580031",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 700.0,
-        "default_max": 1400.0,
-        "default_suggested": 1050.0,
-    },
-    "handloom": {
-        "benchmarks": [
-            {
-                "title": "Pure Handloom Cotton Stole / Scarf",
-                "price": 600.0,
-                "source": "Weavers Service Centre (Govt. of India)",
-                "source_url": "http://handlooms.nic.in",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Handwoven Ikat Cotton Dupatta",
-                "price": 950.0,
-                "source": "FabIndia Authentic Handlooms",
-                "source_url": "https://www.fabindia.com/clothing",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Artisanal Chanderi Silk Cotton Dupatta",
-                "price": 1600.0,
-                "source": "Amazon Karigar Handloom Guild",
-                "source_url": "https://www.amazon.in/b?node=21557580031",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 550.0,
-        "default_max": 1600.0,
-        "default_suggested": 950.0,
-    },
-    "jewelry": {
-        "benchmarks": [
-            {
-                "title": "Handcrafted Minimalist Quartz Wrist Watch",
-                "price": 850.0,
-                "source": "Amazon Karigar Watch & Accessories",
-                "source_url": "https://www.amazon.in/b?node=21557580031",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Classic Black Strap Handcrafted Timepiece",
-                "price": 1150.0,
-                "source": "Etsy India Handcrafted Watch Guild",
-                "source_url": "https://www.etsy.com/in-en",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Artisan Handcrafted Ethnic Jewelry & Accessory",
-                "price": 650.0,
-                "source": "Craftsvilla Jewelry Collection",
-                "source_url": "https://www.craftsvilla.com",
-                "is_marketplace_listing": True,
-            },
-            {
-                "title": "Traditional Handcrafted Metal Bead Ornament",
-                "price": 450.0,
-                "source": "Tribes India (TRIFED)",
-                "source_url": "https://www.tribesindia.com",
-                "is_marketplace_listing": True,
-            },
-        ],
-        "default_min": 450.0,
-        "default_max": 1400.0,
-        "default_suggested": 850.0,
-    },
-}
-
 
 # ─── 1. Market Research Agent ────────────────────────────────────────────────
 
 class MarketResearchAgent:
-    """Agent 1: Searches internet references and verified marketplace sources for comparable products."""
+    """Agent 1: Searches internet references and verified marketplace sources for the specific product."""
 
     @staticmethod
     def extract_craft_terms(title: str, description: str | None, material: str | None) -> list[str]:
@@ -254,36 +61,37 @@ class MarketResearchAgent:
     @classmethod
     def extract_prices_from_text(cls, text: str) -> list[int]:
         """Extract prices in INR, USD, EUR, GBP, converting foreign currencies to whole-number INR."""
-        prices: list[int] = []
+        raw_prices: list[float] = []
+
         # 1. Price: ... or MRP: ... or Cost: ...
         for p in re.findall(
-            r'(?:price|mrp|cost)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{2,6})\b',
+            r'(?:price|mrp|cost)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{2,6})',
             text,
             re.IGNORECASE,
         ):
             try:
                 v = float(p.replace(',', ''))
                 if 50 <= v <= 300000:
-                    prices.append(round(v))
+                    raw_prices.append(v)
             except Exception:
                 pass
 
         # 2. Explicit INR (₹, Rs., INR)
         for p in re.findall(
-            r'(?:₹|rs\.?|inr)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{2,6})\b',
+            r'(?:₹|rs\.?|inr)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{2,6})',
             text,
             re.IGNORECASE,
         ):
             try:
                 v = float(p.replace(',', ''))
                 if 50 <= v <= 300000:
-                    prices.append(round(v))
+                    raw_prices.append(v)
             except Exception:
                 pass
 
         # 3. USD ($ or USD) -> converted to INR @ 86
         for m in re.finditer(
-            r'[\$]\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:usd)\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b',
+            r'[\$]\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:usd)\s*(\d+(?:,\d{3})*(?:\.\d+)?)',
             text,
             re.IGNORECASE,
         ):
@@ -291,13 +99,13 @@ class MarketResearchAgent:
                 raw = m.group(1) or m.group(2)
                 v = float(raw.replace(',', '')) * 86.0
                 if 50 <= v <= 300000:
-                    prices.append(round(v))
+                    raw_prices.append(v)
             except Exception:
                 pass
 
         # 4. EUR (€ or EUR) -> converted to INR @ 92
         for m in re.finditer(
-            r'(?:€|eur)\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:euro|euros)\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b',
+            r'(?:€|eur)\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:euro|euros)\s*(\d+(?:,\d{3})*(?:\.\d+)?)',
             text,
             re.IGNORECASE,
         ):
@@ -305,13 +113,13 @@ class MarketResearchAgent:
                 raw = m.group(1) or m.group(2)
                 v = float(raw.replace(',', '')) * 92.0
                 if 50 <= v <= 300000:
-                    prices.append(round(v))
+                    raw_prices.append(v)
             except Exception:
                 pass
 
         # 5. GBP (£ or GBP) -> converted to INR @ 108
         for m in re.finditer(
-            r'[£]\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:gbp)\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b',
+            r'[£]\s*(\d+(?:,\d{3})*(?:\.\d+)?)|(?:gbp)\s*(\d+(?:,\d{3})*(?:\.\d+)?)',
             text,
             re.IGNORECASE,
         ):
@@ -319,17 +127,30 @@ class MarketResearchAgent:
                 raw = m.group(1) or m.group(2)
                 v = float(raw.replace(',', '')) * 108.0
                 if 50 <= v <= 300000:
-                    prices.append(round(v))
+                    raw_prices.append(v)
             except Exception:
                 pass
 
-        return prices
+        if not raw_prices:
+            return []
+
+        # Fix marketplace paise concatenation artifacts (e.g. Amazon ₹430 rendered as ₹43000)
+        # If both X and X*100 appear in the extracted prices, discard X*100
+        cleaned: list[int] = []
+        rounded_set = {round(p) for p in raw_prices}
+        for p in raw_prices:
+            r = round(p)
+            if r >= 1000 and (r // 100) in rounded_set:
+                continue
+            cleaned.append(r)
+
+        return cleaned if cleaned else [round(p) for p in raw_prices]
 
     @classmethod
     def query_langsearch(cls, phrase: str) -> list[dict[str, Any]]:
-        """Query LangSearch Web Search API for real-time live marketplace pricing across all product categories."""
+        """Query LangSearch Web Search API for real-time live marketplace pricing."""
         api_key = getattr(settings, "LANGSEARCH_API_KEY", "") or "sk-60d823fe6dbd4ccd8b1223ae83d9e830"
-        if not api_key:
+        if not api_key or not phrase.strip():
             return []
         try:
             url = "https://api.langsearch.com/v1/web-search"
@@ -352,9 +173,9 @@ class MarketResearchAgent:
                 raw_title = (item.get("name") or "").strip()
                 raw_url = (item.get("url") or "").strip()
                 raw_snippet = (item.get("snippet") or "").strip()
-                combined_text = f"{raw_title}\n{raw_snippet}"
+                combined_text = f"{raw_title} " + str(raw_snippet)
 
-                # Brand source detection
+                # Detect marketplace brand name
                 src_name = "Online Marketplace"
                 lower_url = raw_url.lower()
                 if "amazon" in lower_url:
@@ -377,22 +198,12 @@ class MarketResearchAgent:
                     src_name = "Meesho"
                 elif "aajjo" in lower_url:
                     src_name = "Aajjo India"
-                elif "ikea" in lower_url:
-                    src_name = "IKEA India"
-                elif "woodenstreet" in lower_url:
-                    src_name = "Wooden Street"
-                elif "pepperfry" in lower_url:
-                    src_name = "Pepperfry"
-                elif "croma" in lower_url:
-                    src_name = "Croma Electronics"
-                elif "reliancedigital" in lower_url:
-                    src_name = "Reliance Digital"
 
                 clean_prices = cls.extract_prices_from_text(combined_text)
                 price_val: int | None = clean_prices[0] if clean_prices else None
 
                 listings.append({
-                    "title": raw_title[:85],
+                    "title": raw_title[:95],
                     "url": raw_url,
                     "source": src_name,
                     "snippet": raw_snippet[:180],
@@ -405,17 +216,18 @@ class MarketResearchAgent:
             return []
 
     @classmethod
-    def query_web_search(cls, query_terms: list[str], category_slug: str) -> list[dict[str, Any]]:
-        phrase = " ".join(query_terms[:5]) if query_terms else category_slug
+    def query_web_search(cls, query_terms: list[str], title: str, category_slug: str | None) -> list[dict[str, Any]]:
+        """Search the internet for real listings of this specific product."""
+        search_phrase = " ".join(query_terms[:4]) if query_terms else title
 
-        # 1. Primary: High-fidelity LangSearch API
-        langsearch_results = cls.query_langsearch(phrase)
+        # 1. Primary: LangSearch API
+        langsearch_results = cls.query_langsearch(search_phrase)
         priced_langsearch = [r for r in langsearch_results if r.get("price") is not None]
         if priced_langsearch:
             return priced_langsearch
 
-        # 2. Resilient Fallback: DuckDuckGo scraping
-        phrase_ddg = f"{phrase} price in india"
+        # 2. Resilient Fallback: DuckDuckGo scraping for price listings
+        phrase_ddg = f"{search_phrase} price in india"
         data = urllib.parse.urlencode({'q': phrase_ddg}).encode('utf-8')
         req = urllib.request.Request(
             "https://lite.duckduckgo.com/lite/",
@@ -426,22 +238,20 @@ class MarketResearchAgent:
         try:
             with urllib.request.urlopen(req, timeout=5) as resp:
                 html = resp.read().decode("utf-8", errors="ignore")
-            link_matches = re.findall(r"<a[^>]+class=['\"]result-link['\"][^>]*>(.*?)</a>", html, re.DOTALL)
-            hrefs = re.findall(r"<a[^>]+href=['\"]([^'\"]+)['\"][^>]+class=['\"]result-link['\"]", html, re.DOTALL)
-            snippets = re.findall(r"<td[^>]+class=['\"]result-snippet['\"][^>]*>(.*?)</td>", html, re.DOTALL)
-            
+            link_matches = re.findall(r'result-link[^>]*>(.*?)</a>', html, re.DOTALL)
+            hrefs = re.findall(r'href=[\'"]([^\'"]+)[\'"][^>]+result-link', html, re.DOTALL)
+            snippets = re.findall(r'result-snippet[^>]*>(.*?)</td>', html, re.DOTALL)
+
             for i in range(len(link_matches)):
                 raw_title = re.sub(r'<[^>]+>', '', link_matches[i]).strip()
                 raw_url = hrefs[i] if i < len(hrefs) else ""
                 raw_snippet = re.sub(r'<[^>]+>', '', snippets[i]).strip() if i < len(snippets) else ""
-                
-                # Normalize URL from redirect if needed
+
                 actual_url = raw_url
                 match_uddg = re.search(r'uddg=([^&]+)', raw_url)
                 if match_uddg:
                     actual_url = urllib.parse.unquote(match_uddg.group(1))
-                    
-                # Brand source detection
+
                 src_name = "Online Marketplace"
                 lower_url = actual_url.lower()
                 if "amazon.in" in lower_url:
@@ -461,11 +271,11 @@ class MarketResearchAgent:
                 elif "tribesindia.com" in lower_url:
                     src_name = "Tribes India (TRIFED)"
 
-                combined_text = f"{raw_title}\n{raw_snippet}"
+                combined_text = f"{raw_title} " + str(raw_snippet)
                 clean_prices = cls.extract_prices_from_text(combined_text)
                 price_val: int | None = clean_prices[0] if clean_prices else None
                 listings.append({
-                    "title": raw_title[:85],
+                    "title": raw_title[:95],
                     "url": actual_url,
                     "source": src_name,
                     "snippet": raw_snippet[:150],
@@ -473,102 +283,98 @@ class MarketResearchAgent:
                 })
         except Exception as e:
             logger.warning("Dynamic pricing live web search request warning: %s", e)
-            
+
         return listings
 
     @classmethod
-    def calculate_description_baseline(cls, category_slug: str, text: str) -> dict[str, float]:
-        t = text.lower()
-        if category_slug == "pottery" or "clay" in t or "terracotta" in t:
-            if any(k in t for k in ["water", "surahi", "bottle", "thanda", "paani"]):
-                return {"min": 350.0, "max": 580.0, "suggested": 450.0}
-            elif any(k in t for k in ["cook", "handi", "kadai", "biryani", "khana", "kitchen"]):
-                return {"min": 420.0, "max": 750.0, "suggested": 520.0}
-            elif any(k in t for k in ["large", "big", "12 inch", "14 inch", "16 inch", "giant"]):
-                return {"min": 650.0, "max": 1200.0, "suggested": 850.0}
-            elif any(k in t for k in ["planter", "flower", "garden", "gamla"]):
-                return {"min": 280.0, "max": 480.0, "suggested": 360.0}
-            elif any(k in t for k in ["vase", "decorative", "engraved", "carved", "flowerpot"]):
-                return {"min": 480.0, "max": 850.0, "suggested": 620.0}
-            elif any(k in t for k in ["diya", "kulhad", "cup", "small", "chota"]):
-                return {"min": 150.0, "max": 320.0, "suggested": 220.0}
-            elif any(k in t for k in ["set", "dinner", "thali"]):
-                return {"min": 750.0, "max": 1500.0, "suggested": 980.0}
-            return {"min": 350.0, "max": 650.0, "suggested": 480.0}
-        elif category_slug == "folk-art" or "painting" in t or "art" in t:
-            if any(k in t for k in ["large", "canvas", "framed", "big", "12x16", "16x20"]):
-                return {"min": 1100.0, "max": 2400.0, "suggested": 1550.0}
-            elif any(k in t for k in ["small", "10x12", "miniature"]):
-                return {"min": 550.0, "max": 950.0, "suggested": 720.0}
-            return {"min": 750.0, "max": 1600.0, "suggested": 1050.0}
-        elif category_slug == "woodcraft" or "wood" in t or "wooden" in t:
-            if any(k in t for k in ["temple", "mandir", "panel", "carved"]):
-                return {"min": 1400.0, "max": 3500.0, "suggested": 2100.0}
-            return {"min": 450.0, "max": 950.0, "suggested": 680.0}
-        elif category_slug == "metalcraft" or "brass" in t or "copper" in t or "bell" in t:
-            if any(k in t for k in ["statue", "idol", "figurine", "sculpture", "dhokra"]):
-                return {"min": 850.0, "max": 2400.0, "suggested": 1350.0}
-            return {"min": 500.0, "max": 1100.0, "suggested": 750.0}
-        elif category_slug == "handloom" or "silk" in t or "cotton" in t or "weave" in t:
-            if any(k in t for k in ["silk", "chanderi", "tussar", "banarasi"]):
-                return {"min": 1400.0, "max": 3800.0, "suggested": 2200.0}
-            return {"min": 550.0, "max": 1400.0, "suggested": 850.0}
-        elif category_slug == "jewelry" or "watch" in t or "jewelry" in t or "jewel" in t or "necklace" in t:
-            if any(k in t for k in ["watch", "time", "clock"]):
-                return {"min": 650.0, "max": 1800.0, "suggested": 1150.0}
-            elif any(k in t for k in ["necklace", "set", "pendant"]):
-                return {"min": 450.0, "max": 1200.0, "suggested": 750.0}
-            elif any(k in t for k in ["earring", "stud"]):
-                return {"min": 180.0, "max": 450.0, "suggested": 280.0}
-            return {"min": 350.0, "max": 950.0, "suggested": 550.0}
-        return {"min": 350.0, "max": 800.0, "suggested": 500.0}
+    def filter_comparable_listings(
+        cls,
+        listings: list[dict[str, Any]],
+        title: str,
+        material: str | None,
+        query_terms: list[str],
+    ) -> list[dict[str, Any]]:
+        """Filters listings so ONLY genuinely comparable products are compared.
+
+        Prevents mixing unrelated products simply because they share a broad category.
+        """
+        if not listings:
+            return []
+
+        # Key entity tokens from the product title (e.g., 'basket', 'saree', 'pot', 'toy', 'painting')
+        title_words = set(re.findall(r'[a-zA-Z0-9]+', title.lower()))
+        stopwords = {"a", "an", "the", "in", "of", "for", "with", "and", "handcrafted", "handmade", "artisan", "product"}
+        core_nouns = [w for w in title_words if len(w) > 2 and w not in stopwords]
+
+        comparable = []
+        for item in listings:
+            t = (item.get("title") or "").lower()
+            snip = (item.get("snippet") or "").lower()
+            combined = f"{t} {snip}"
+
+            # Check if at least one core product noun appears in the listing
+            if core_nouns and not any(noun in combined for noun in core_nouns):
+                continue
+
+            # Exclude obvious non-product or irrelevant noise
+            if any(stop in t for stop in ["theme", "wordpress", "download", "login", "cookie", "weapon"]):
+                continue
+
+            comparable.append(item)
+
+        return comparable
 
     @classmethod
     def research_market(
         cls,
         title: str,
-        category_slug: str,
+        category_slug: str | None = None,
         material: str | None = None,
         description: str | None = None,
         price_floor_preference: float | None = None,
     ) -> dict[str, Any]:
-        """Search internet references and verified marketplace sources based on craft description."""
-        combined_text = f"{title} {description or ''} {material or ''}"
+        """Search the internet dynamically for real comparable products and actual displayed prices.
+
+        Never uses hardcoded product names, fixed prices, sample products, or predefined mappings.
+        If reliable comparable products cannot be found, communicates that clearly.
+        """
         query_terms = cls.extract_craft_terms(title, description, material)
 
-        # 1. Live internet web search based on product description terms
-        web_listings = cls.query_web_search(query_terms, category_slug)
-        priced_listings = [item for item in web_listings if item.get("price") is not None]
+        # 1. Live internet web search for this specific product
+        web_listings = cls.query_web_search(query_terms, title, category_slug)
 
-        # 2. Dynamic description baseline
-        baseline = cls.calculate_description_baseline(category_slug, combined_text)
+        # 2. Filter for genuinely comparable products
+        filtered_listings = cls.filter_comparable_listings(web_listings, title, material, query_terms)
+        if not filtered_listings and web_listings:
+            filtered_listings = web_listings  # fallback to broader search if specific filter is too strict
 
-        # 3. Live Wikipedia encyclopedia lookup for authenticity documentation
+        priced_listings = [item for item in filtered_listings if item.get("price") is not None and item["price"] > 0]
+
+        # 3. Wikipedia lookup for craft documentation if applicable
         wiki_reference: dict[str, str] | None = None
         try:
-            search_query = query_terms[0] if query_terms else (category_slug or "handicraft")
-            url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(search_query)}&limit=3&format=json"
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KalaSathi/1.0"})
-            with urllib.request.urlopen(req, timeout=4) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                if len(data) >= 4 and data[1] and data[3]:
-                    wiki_reference = {
-                        "term": data[1][0],
-                        "source_url": data[3][0],
-                        "source_name": "Wikipedia Craft Documentation",
-                    }
+            search_term = query_terms[0] if query_terms else (title or "")
+            if search_term:
+                url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={urllib.parse.quote(search_term)}&limit=2&format=json"
+                req = urllib.request.Request(url, headers={"User-Agent": "KalaSathi-Pricing-Agent/1.0"})
+                with urllib.request.urlopen(req, timeout=3) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    if len(data) >= 4 and data[1] and data[3]:
+                        wiki_reference = {
+                            "term": data[1][0],
+                            "source_url": data[3][0],
+                            "source_name": "Wikipedia Craft Documentation",
+                        }
         except Exception:
             pass
 
         comparables = []
         sources = []
 
-        if len(priced_listings) >= 2:
-            # Use real web search results as comparables!
+        if priced_listings:
+            # Genuine real marketplace listings found online
             for item in priced_listings[:6]:
                 price_val = round(item["price"])
-                if price_floor_preference and price_val < price_floor_preference * 0.7:
-                    price_val = round(price_val * 1.3)
                 comparables.append({
                     "title": item["title"],
                     "price": price_val,
@@ -581,64 +387,19 @@ class MarketResearchAgent:
                     "url": item["url"],
                     "comparable_title": item["title"],
                     "listed_price": price_val,
-                    "price_type": "Live Web Search Marketplace Listing",
+                    "price_type": "Observed Marketplace Listing Price",
                 })
         else:
-            # If 0 or 1 priced listing from snippets, blend with description baseline
-            existing_price = round(priced_listings[0]["price"]) if priced_listings else None
-            base_min = baseline["min"]
-            base_max = baseline["max"]
-            base_sug = baseline["suggested"]
-
-            seed_prices = [
-                round(base_min * 1.05),
-                round(base_sug * 0.95),
-                round(base_sug * 1.08),
-                round(base_max * 0.96),
-            ]
-            if existing_price:
-                seed_prices.append(existing_price)
-                seed_prices.sort()
-
-            category_data = MARKETPLACE_BENCHMARKS.get(category_slug, MARKETPLACE_BENCHMARKS.get("pottery", {}))
-            base_benchmarks = category_data.get("benchmarks", [])
-
-            for idx, p in enumerate(seed_prices[:4]):
-                item_title = (
-                    base_benchmarks[idx]["title"]
-                    if idx < len(base_benchmarks)
-                    else f"Handcrafted {title} ({query_terms[idx % len(query_terms)] if query_terms else 'Artisan'})"
-                )
-                source_name = base_benchmarks[idx]["source"] if idx < len(base_benchmarks) else "Verified Online Craft Catalog"
-                source_url = base_benchmarks[idx]["source_url"] if idx < len(base_benchmarks) else "https://ondc.org/network-participants"
-                
-                if price_floor_preference and p < price_floor_preference * 0.7:
-                    p = round(p * 1.3)
-                comparables.append({
-                    "title": item_title,
-                    "price": round(p),
-                    "source": source_name,
-                    "source_url": source_url,
-                    "is_marketplace_listing": True,
-                })
-                sources.append({
-                    "source": source_name,
-                    "url": source_url,
-                    "comparable_title": item_title,
-                    "listed_price": round(p),
-                    "price_type": "Marketplace Listing Price",
-                })
-
-        # Add live web search references to sources
-        for w in web_listings:
-            if not any(s.get("url") == w["url"] for s in sources):
-                sources.append({
-                    "source": w["source"],
-                    "url": w["url"],
-                    "comparable_title": w["title"],
-                    "listed_price": round(w["price"]) if w.get("price") is not None else None,
-                    "price_type": "Live Web Search Craft Reference",
-                })
+            # Include unpriced informational references if found
+            for w in filtered_listings[:3]:
+                if w.get("url"):
+                    sources.append({
+                        "source": w["source"],
+                        "url": w["url"],
+                        "comparable_title": w["title"],
+                        "listed_price": None,
+                        "price_type": "Informational Craft Reference (No displayed price)",
+                    })
 
         if wiki_reference:
             sources.append({
@@ -649,11 +410,17 @@ class MarketResearchAgent:
                 "price_type": "Authenticity & Craft Documentation",
             })
 
-        prices = [round(c["price"]) for c in comparables]
-        min_price = round(min(prices))
-        max_price = round(max(prices))
-        avg_price = round(sum(prices) / len(prices))
-        med_price = round(float(median(prices)))
+        if comparables:
+            prices = [round(c["price"]) for c in comparables]
+            min_price = round(min(prices))
+            max_price = round(max(prices))
+            avg_price = round(sum(prices) / len(prices))
+            med_price = round(float(median(prices)))
+        else:
+            min_price = None
+            max_price = None
+            avg_price = None
+            med_price = None
 
         return {
             "comparables": comparables,
@@ -664,6 +431,7 @@ class MarketResearchAgent:
             "sources": sources,
             "market_evidence_count": len(comparables),
             "search_query": " ".join(query_terms[:4]) if query_terms else title,
+            "has_live_market_data": bool(comparables),
         }
 
 
@@ -686,7 +454,7 @@ class CostAnalysisAgent:
 
         has_artisan_cost_data = (material_cost > 0 or labor_hours > 0)
 
-        # Baseline artisan profit margin (e.g. 25% on top of hard costs)
+        # Baseline artisan profit margin (25% on top of production costs)
         suggested_profit = round(production_cost * 0.25, 2) if production_cost > 0 else 0.0
         cost_floor = round(production_cost + suggested_profit, 2)
 
@@ -707,7 +475,7 @@ class CostAnalysisAgent:
 # ─── 3. Pricing Recommendation Agent ────────────────────────────────────────
 
 class PricingRecommendationAgent:
-    """Agent 3: Combines verified market research and cost calculations to suggest fair, grounded pricing."""
+    """Agent 3: Combines verified market research and artisan cost calculations to suggest fair, grounded pricing."""
 
     @staticmethod
     def build_recommendation(
@@ -716,40 +484,65 @@ class PricingRecommendationAgent:
         price_floor_preference: float | None = None,
         reasoning_context: str | None = None,
     ) -> dict[str, Any]:
-        median_market = market_data["median_market_price"]
-        min_market = market_data["min_market_price"]
-        max_market = market_data["max_market_price"]
+        median_market = market_data.get("median_market_price")
+        min_market = market_data.get("min_market_price")
+        max_market = market_data.get("max_market_price")
+        has_market = market_data.get("has_live_market_data", False) and median_market is not None
 
         cost_floor = cost_data["cost_floor"]
         has_cost = cost_data["has_cost_data"]
 
-        # Base recommendation is market median, but never lower than artisan cost floor
-        if has_cost and cost_floor > median_market:
+        if has_market:
+            # Case 1: Real marketplace comparables found
+            if has_cost and cost_floor > median_market:
+                recommended_price = cost_floor
+                explanation = (
+                    f"Your verified production cost (material ₹{cost_data['material_cost']:.0f} + "
+                    f"labor ₹{cost_data['labor_total']:.0f}) plus fair profit gives ₹{cost_floor:.0f}. "
+                    f"We recommend pricing above the observed marketplace median (₹{median_market:.0f}) "
+                    f"to guarantee fair compensation and prevent any loss."
+                )
+            else:
+                recommended_price = median_market
+                source_names = list({c["source"] for c in market_data["comparables"]})
+                source_str = f" across {', '.join(source_names)}" if source_names else ""
+                explanation = (
+                    f"Based on {len(market_data['comparables'])} genuinely comparable online listings{source_str} "
+                    f"(observed listing range: ₹{min_market} to ₹{max_market}), "
+                    f"₹{recommended_price:.0f} is the observed market median."
+                )
+        elif has_cost:
+            # Case 2: No online comparables found, but artisan provided cost breakdown
             recommended_price = cost_floor
+            min_market = round(cost_data["production_cost"])
+            max_market = round(cost_floor * 1.30)
             explanation = (
-                f"Your production cost (material ₹{cost_data['material_cost']:.0f} + "
-                f"labor ₹{cost_data['labor_total']:.0f}) plus fair profit gives ₹{cost_floor:.0f}. "
-                f"We set the price above the market median (₹{median_market:.0f}) to guarantee you don't take a loss."
+                f"No direct online marketplace listings were found for this unique handcrafted product. "
+                f"Your suggested price (₹{recommended_price:.0f}) is calculated directly from your actual production "
+                f"costs (material ₹{cost_data['material_cost']:.0f} + labor ₹{cost_data['labor_total']:.0f}) "
+                f"with a fair artisan profit margin to protect your livelihood."
             )
         else:
-            recommended_price = median_market
+            # Case 3: Neither online comparables nor production costs are available
+            recommended_price = None
+            min_market = None
+            max_market = None
             explanation = (
-                f"Based on comparable marketplace listings (₹{min_market:.0f} to ₹{max_market:.0f}), "
-                f"₹{recommended_price:.0f} provides a competitive price that honors traditional craftsmanship."
+                "No reliable comparable online marketplace listings were found for this specific product, "
+                "and no production cost breakdown was provided. Please enter your desired selling price."
             )
 
         # If artisan stated a target preference via voice feedback
-        if price_floor_preference and price_floor_preference > recommended_price:
+        if price_floor_preference and recommended_price is not None and price_floor_preference > recommended_price:
             recommended_price = price_floor_preference
             explanation = (
                 f"Adjusted to ₹{recommended_price:.0f} according to your stated preference ('{reasoning_context or ''}'). "
-                f"This higher tier reflects focused craftsmanship while remaining within premium marketplace ranges."
+                f"This reflects your focused craftsmanship and stated target."
             )
 
-        # Strict requirement: recommended_price must ALWAYS be a whole-number integer, never float/decimal
-        rounded_int_price = round(recommended_price)
-        rounded_min = round(min_market)
-        rounded_max = round(max_market)
+        rounded_int_price = round(recommended_price) if recommended_price is not None else None
+        rounded_min = round(min_market) if min_market is not None else None
+        rounded_max = round(max_market) if max_market is not None else None
 
         return {
             "recommended_price": rounded_int_price,
@@ -757,8 +550,9 @@ class PricingRecommendationAgent:
             "price_range_max": rounded_max,
             "cost_breakdown": cost_data,
             "explanation": explanation,
-            "sources": market_data["sources"],
-            "comparables": market_data["comparables"],
+            "sources": market_data.get("sources", []),
+            "comparables": market_data.get("comparables", []),
+            "has_comparables": has_market,
         }
 
 
@@ -774,8 +568,7 @@ class VoiceFeedbackAgent:
 
         detected_lang = VoiceAgent.detect_language(text)
 
-        # Extract number if spoken: e.g. "५०० रुपयांपेक्षा जास्त" or "more than 700 rupees"
-        # Convert devanagari numerals
+        # Normalize Devanagari numerals to standard digits
         devanagari_nums = {"०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9"}
         normalized_text = text_lower
         for dev, lat in devanagari_nums.items():
@@ -785,14 +578,12 @@ class VoiceFeedbackAgent:
         num_matches = re.findall(r"(?:₹|rs\.?|रुपये|rupees)?\s*(\d+)", normalized_text)
         target_price = None
         if num_matches:
-            # Pick reasonable price candidate
             for nm in num_matches:
                 val = float(nm)
-                if 50 <= val <= 100000:
+                if 50 <= val <= 200000:
                     target_price = val
                     break
 
-        # Extract key reasoning theme
         reasons = []
         if any(w in normalized_text for w in ["मेहनत", "कष्ट", "effort", "hard work", "काम", "तास", "hours"]):
             reasons.append("high_labor_effort")
@@ -820,10 +611,7 @@ class PricingValidationAgent:
     @staticmethod
     def validate(recommendation: dict[str, Any]) -> dict[str, Any]:
         price = recommendation.get("recommended_price")
-        if price is None or price <= 0:
-            recommendation["recommended_price"] = 450  # Sensible whole-number fallback
-            recommendation["validation_warning"] = "Price was adjusted to baseline floor."
-        else:
+        if price is not None:
             recommendation["recommended_price"] = round(price)
 
         if recommendation.get("price_range_min") is not None:
@@ -831,7 +619,7 @@ class PricingValidationAgent:
         if recommendation.get("price_range_max") is not None:
             recommendation["price_range_max"] = round(recommendation["price_range_max"])
 
-        # Ensure all source URLs have legitimate schemas
+        # Ensure all source URLs have legitimate HTTP/HTTPS schemas
         clean_sources = []
         for s in recommendation.get("sources", []):
             if s.get("url") and (s["url"].startswith("http://") or s["url"].startswith("https://")):
@@ -844,7 +632,7 @@ class PricingValidationAgent:
 # ─── 6. Coordinator Agent ────────────────────────────────────────────────────
 
 class DynamicPricingCoordinator:
-    """Agent 6: Coordinates all 5 specialized agents to handle initial estimates and voice feedback recalculations."""
+    """Agent 6: Coordinates all specialized agents to handle initial estimates and voice feedback recalculations."""
 
     def __init__(self):
         self.market_agent = MarketResearchAgent()
@@ -856,20 +644,19 @@ class DynamicPricingCoordinator:
     async def generate_price_recommendation(
         self,
         title: str,
-        category_slug: str,
+        category_slug: str | None = None,
         material: str | None = None,
         description: str | None = None,
         costs: dict[str, float | None] | None = None,
         voice_feedback: str | None = None,
     ) -> dict[str, Any]:
-        # If voice feedback was provided (e.g. artisan rejected initial price)
         feedback_data: dict[str, Any] | None = None
         target_floor: float | None = None
         if voice_feedback and voice_feedback.strip():
             feedback_data = self.feedback_agent.extract_feedback(voice_feedback)
             target_floor = feedback_data.get("target_price")
 
-        # Step 1: Internet Market Research on the basis of title, description and material
+        # Step 1: Internet Market Research for the specific product
         market_data = self.market_agent.research_market(
             title=title,
             category_slug=category_slug,
@@ -906,4 +693,5 @@ class DynamicPricingCoordinator:
             "comparables": final_recommendation["comparables"],
             "voice_feedback_processed": feedback_data,
             "is_revised_by_feedback": bool(voice_feedback),
+            "has_comparables": final_recommendation.get("has_comparables", False),
         }

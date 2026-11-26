@@ -169,14 +169,20 @@ class ApiService {
     }
   ];
 
-  static Future<List<Map<String, dynamic>>> getProductCategories() async {
-    final candidateBases = [
+  static List<String> get candidateApiBases {
+    return [
+      if (_activeApiBaseUrl.isNotEmpty) _activeApiBaseUrl,
       apiBaseUrl,
-      'https://kalasathi-api.onrender.com/api/v1',
+      'http://192.168.1.4:8000/api/v1',
+      'http://10.0.2.2:8000/api/v1',
       'http://127.0.0.1:8000/api/v1',
-      'http://10.91.174.7:8000/api/v1',
-    ];
-    final uniqueBases = candidateBases.toSet().toList();
+      'http://localhost:8000/api/v1',
+      'https://kalasathi-api.onrender.com/api/v1',
+    ].toSet().toList();
+  }
+
+  static Future<List<Map<String, dynamic>>> getProductCategories() async {
+    final uniqueBases = candidateApiBases;
 
     for (final base in uniqueBases) {
       try {
@@ -744,16 +750,7 @@ class ApiService {
         'cutout_base64': 'data:image/png;base64,$b64',
       };
     }
-    final candidateBases = [
-      'http://127.0.0.1:8000/api/v1',
-      'http://localhost:8000/api/v1',
-      'http://10.201.75.247:8000/api/v1',
-      'http://192.168.1.4:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      apiBaseUrl,
-      'https://kalasathi-api.onrender.com/api/v1',
-    ];
-    final uniqueBases = candidateBases.toSet().toList();
+    final uniqueBases = candidateApiBases;
 
     for (final base in uniqueBases) {
       try {
@@ -790,16 +787,7 @@ class ApiService {
     if (isTestEnvironment) {
       return cutoutBase64;
     }
-    final candidateBases = [
-      'http://127.0.0.1:8000/api/v1',
-      'http://localhost:8000/api/v1',
-      'http://10.201.75.247:8000/api/v1',
-      'http://192.168.1.4:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      apiBaseUrl,
-      'https://kalasathi-api.onrender.com/api/v1',
-    ];
-    final uniqueBases = candidateBases.toSet().toList();
+    final uniqueBases = candidateApiBases;
 
     for (final base in uniqueBases) {
       try {
@@ -843,16 +831,7 @@ class ApiService {
         'material': 'clay',
       };
     }
-    final candidateBases = [
-      'http://127.0.0.1:8000/api/v1',
-      'http://localhost:8000/api/v1',
-      'http://10.201.75.247:8000/api/v1',
-      'http://192.168.1.4:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      apiBaseUrl,
-      'https://kalasathi-api.onrender.com/api/v1',
-    ];
-    final uniqueBases = candidateBases.toSet().toList();
+    final uniqueBases = candidateApiBases;
 
     for (final base in uniqueBases) {
       try {
@@ -902,16 +881,7 @@ class ApiService {
         'explanation': 'Estimated fair price based on typical artisan craft valuation.',
       };
     }
-    final candidateBases = [
-      'http://127.0.0.1:8000/api/v1',
-      'http://localhost:8000/api/v1',
-      'http://10.201.75.247:8000/api/v1',
-      'http://192.168.1.4:8000/api/v1',
-      'http://10.0.2.2:8000/api/v1',
-      apiBaseUrl,
-      'https://kalasathi-api.onrender.com/api/v1',
-    ];
-    final uniqueBases = candidateBases.toSet().toList();
+    final uniqueBases = candidateApiBases;
 
     for (final base in uniqueBases) {
       try {
@@ -931,7 +901,7 @@ class ApiService {
             'desired_profit': desiredProfit,
             'voice_feedback': voiceFeedback,
           }),
-        ).timeout(const Duration(seconds: 2));
+        ).timeout(const Duration(seconds: 35));
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -942,14 +912,18 @@ class ApiService {
         debugPrint('Dynamic-pricing candidate $base failed: $e');
       }
     }
+    final totalCost = (materialCost ?? 0) + ((laborHours ?? 0) * (hourlyRate ?? 85.0)) + (packagingCost ?? 0) + (shippingCost ?? 0);
+    final calculatedRec = totalCost > 0 ? (totalCost * 1.30).roundToDouble() : 0.0;
     return {
-      'success': true,
-      'recommended_price': 500.0,
-      'price_range_min': 400.0,
-      'price_range_max': 600.0,
+      'success': calculatedRec > 0,
+      'recommended_price': calculatedRec > 0 ? calculatedRec : null,
+      'price_range_min': totalCost > 0 ? totalCost.roundToDouble() : null,
+      'price_range_max': calculatedRec > 0 ? (calculatedRec * 1.30).roundToDouble() : null,
       'comparables': [],
-      'pricing_factors': ['Offline fallback pricing estimate'],
-      'explanation': 'Estimated fair price based on typical artisan craft valuation.',
+      'pricing_factors': totalCost > 0 ? ['Calculated from artisan cost floor'] : ['Market research unavailable'],
+      'explanation': totalCost > 0
+          ? 'Calculated from your reported material, labor, and delivery costs.'
+          : 'Live market search is currently unreachable. Please specify your costs or set your price directly.',
     };
   }
 
